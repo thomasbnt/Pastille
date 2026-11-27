@@ -1,0 +1,6 @@
+{
+  // Static site on Cloudflare Workers. Deploy with: pnpm build && pnpm dlx wrangler deploy
+  "name": "pastille",
+  "compatibility_date": "2026-11-26",
+  "assets": { "directory": "./dist" }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "pastille",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev --host",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@microsoft/focusgroup-polyfill": "^1.6.0",
+    "astro": "^7.4.13",
+    "lucide-static": "^1.81.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24",
+    "@types/qrcode": "^1.5.6",
+    "@types/w3c-web-nfc": "^1.0.4",
+    "typescript": "^6"
+  }
+}

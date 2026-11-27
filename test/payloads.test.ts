@@ -18,6 +18,7 @@ import {
 
 const samples: Record<ContentType, Content['values']> = {
   text: { text: 'Bonjour' },
+  page: { text: 'Bonjour à tous' },
   url: { url: 'exemple.fr' },
   tel: { number: '+33 6 12 34 56 78' },
   email: { address: 'nom@exemple.fr', subject: 'Un objet', body: 'a & b' },
@@ -40,6 +41,7 @@ test('every content type accepts a valid sample and builds a record', () => {
 
 test('URI content types produce the expected URI', () => {
   const uri = (type: ContentType) => buildRecord({ type, values: samples[type] }).data;
+  assert.equal(uri('page'), 'https://pastille.thomasbnt.dev/t/#Bonjour+%C3%A0+tous');
   assert.equal(uri('url'), 'https://exemple.fr');
   assert.equal(uri('tel'), 'tel:+33612345678');
   assert.equal(uri('email'), 'mailto:nom@exemple.fr?subject=Un%20objet&body=a%20%26%20b');

@@ -1,9 +1,11 @@
 // Content types offered in the form: field definitions, validation and encoding.
 
 import { MIME_BLUETOOTH, MIME_WIFI, RECORD_ANDROID_APP, type WriteRecord } from './ndef.ts';
+import { textPageUrl } from './textpage.ts';
 
 export type ContentType =
   | 'text'
+  | 'page'
   | 'url'
   | 'tel'
   | 'email'
@@ -45,7 +47,27 @@ export interface TypeDefinition {
 export const CONTENT_TYPES: Record<ContentType, TypeDefinition> = {
   text: {
     label: 'Texte',
-    fields: [{ name: 'text', label: 'Texte', control: 'textarea', required: true }],
+    fields: [
+      {
+        name: 'text',
+        label: 'Texte',
+        control: 'textarea',
+        required: true,
+        hint: 'Application fermée, le scan n’affiche rien. Pour un affichage au scan, choisis « Texte à afficher ».',
+      },
+    ],
+  },
+  page: {
+    label: 'Texte à afficher',
+    fields: [
+      {
+        name: 'text',
+        label: 'Texte',
+        control: 'textarea',
+        required: true,
+        hint: 'Le scan ouvre pastille.thomasbnt.dev, qui affiche ce texte. Toute personne qui scanne le tag peut le lire.',
+      },
+    ],
   },
   url: {
     label: 'Lien (URL)',
@@ -330,6 +352,8 @@ export function encodeVcard(values: Values): string {
 /** URI of the content types stored as a plain URL record. */
 function toUri({ type, values }: Content): string {
   switch (type) {
+    case 'page':
+      return textPageUrl(value(values, 'text'));
     case 'tel':
       return `tel:${normalizePhone(value(values, 'number')).replace(/#/g, '%23')}`;
     case 'email': {
@@ -357,6 +381,7 @@ export function buildRecord(content: Content): WriteRecord {
   switch (type) {
     case 'text':
       return { recordType: 'text', lang: 'fr', data: value(values, 'text') };
+    case 'page':
     case 'url':
     case 'tel':
     case 'email':
@@ -454,6 +479,7 @@ export function qrText(content: Content): string | null {
   switch (type) {
     case 'text':
       return value(values, 'text');
+    case 'page':
     case 'url':
     case 'tel':
     case 'email':

@@ -1,5 +1,7 @@
 // Pure NDEF helpers: no DOM, no browser-only API, so they can be tested with Node.
 
+import { textFromUrl } from './textpage.ts';
+
 /** A record read from a tag, detached from the Web NFC objects. */
 export interface RawRecord {
   recordType: string;
@@ -286,8 +288,12 @@ export function describeRecord(raw: RawRecord): Description {
     case 'text':
       return { title: 'Texte', fields: [field('Texte', decodeText(raw.data, raw.encoding))] };
     case 'url':
-    case 'absolute-url':
-      return { title: 'Lien', fields: [linkField('Adresse', decodeText(raw.data))] };
+    case 'absolute-url': {
+      const url = decodeText(raw.data);
+      const text = textFromUrl(url);
+      if (text !== null) return { title: 'Texte à afficher', fields: [field('Texte', text)] };
+      return { title: 'Lien', fields: [linkField('Adresse', url)] };
+    }
     case 'mime':
       return describeMime(raw);
     case 'smart-poster':

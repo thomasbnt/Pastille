@@ -1,0 +1,41 @@
+---
+// Opened by scanning a "Texte à afficher" tag. Kept apart from the app: nothing to install or enable.
+import '../styles/icons.css';
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Texte d’un tag : Pastille</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f2f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0f13" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body class="text-page">
+    <header>
+      <div class="topbar">
+        <a class="brand" href="/"><img src="/icon.svg" alt="" width="40" height="40" /> Pastille</a>
+      </div>
+    </header>
+
+    <main>
+      <h1 class="visually-hidden">Texte du tag</h1>
+      <noscript><p class="warning">JavaScript est nécessaire pour afficher ce texte.</p></noscript>
+      <section class="box">
+        <p id="tag-text" dir="auto"></p>
+        <button type="button" class="primary" id="copy-tag-text" data-icon="copy" hidden>Copier le texte</button>
+        <p class="muted" id="copy-status" role="status"></p>
+      </section>
+      <p class="muted">Contenu choisi par la personne qui a créé ce tag ou ce lien. Pastille ne le vérifie pas.</p>
+    </main>
+
+    <script>
+      import '../scripts/text-page.ts';
+    </script>
+  </body>
+</html>

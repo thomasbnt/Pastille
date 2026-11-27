@@ -1,0 +1,75 @@
+/*
+ * Icons from Lucide (ISC), shown as masks so that they take any colour. They are decorative:
+ * the meaning is always written next to them.
+ */
+:root {
+  --icon-info: url('lucide-static/icons/info.svg');
+  --icon-nfc: url('lucide-static/icons/nfc.svg');
+  --icon-success: url('lucide-static/icons/circle-check.svg');
+  --icon-failure: url('lucide-static/icons/circle-x.svg');
+  --icon-warning: url('lucide-static/icons/triangle-alert.svg');
+  --icon-lock: url('lucide-static/icons/lock.svg');
+  --icon-lock-open: url('lucide-static/icons/lock-open.svg');
+  --icon-shield: url('lucide-static/icons/shield.svg');
+  --icon-shield-check: url('lucide-static/icons/shield-check.svg');
+  --icon-shield-invalid: url('lucide-static/icons/shield-x.svg');
+  --icon-shield-unknown: url('lucide-static/icons/shield-question-mark.svg');
+  --icon-scan: url('lucide-static/icons/scan-line.svg');
+  --icon-write: url('lucide-static/icons/pencil.svg');
+  --icon-tags: url('lucide-static/icons/tags.svg');
+  --icon-copy: url('lucide-static/icons/copy.svg');
+  --icon-eraser: url('lucide-static/icons/eraser.svg');
+  --icon-qr: url('lucide-static/icons/qr-code.svg');
+  --icon-download: url('lucide-static/icons/download.svg');
+  --icon-save: url('lucide-static/icons/bookmark.svg');
+  --icon-key: url('lucide-static/icons/key-round.svg');
+  --icon-chevron: url('lucide-static/icons/chevron-down.svg');
+}
+
+[data-icon='scan'] {
+  --icon: var(--icon-scan);
+}
+
+[data-icon='write'] {
+  --icon: var(--icon-write);
+}
+
+[data-icon='copy'] {
+  --icon: var(--icon-copy);
+}
+
+[data-icon='eraser'] {
+  --icon: var(--icon-eraser);
+}
+
+[data-icon='qr'] {
+  --icon: var(--icon-qr);
+}
+
+[data-icon='download'] {
+  --icon: var(--icon-download);
+}
+
+[data-icon='save'] {
+  --icon: var(--icon-save);
+}
+
+[data-icon='key'] {
+  --icon: var(--icon-key);
+}
+
+[data-icon='lock'] {
+  --icon: var(--icon-lock);
+}
+
+/* Each of these elements picks its icon with --icon. */
+:where(.status-icon, .warning, .error:not(:empty), .state, .signature, .tab, [data-icon], #scan, summary)::before {
+  content: '';
+  flex: none;
+  width: var(--icon-size, 1.25rem);
+  height: var(--icon-size, 1.25rem);
+  background-color: var(--icon-color, currentColor);
+  mask: var(--icon) no-repeat center / contain;
+  pointer-events: none;
+  forced-color-adjust: none;
+}

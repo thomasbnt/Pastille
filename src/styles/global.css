@@ -1,0 +1,1050 @@
+:root {
+  color-scheme: light dark;
+  --accent: light-dark(#4338ca, #a5b4fc);
+  --on-accent: light-dark(#fff, #1e1b4b);
+  --bg: light-dark(#f2f2f8, #0f0f13);
+  --surface: light-dark(#fff, #1a1a21);
+  --field: light-dark(#f3f3f9, #24242d);
+  --line: light-dark(#e2e2ec, #2e2e39);
+  --text: light-dark(#18181b, #f4f4f5);
+  --muted: light-dark(#52525b, #a1a1aa);
+  --border: light-dark(#767676, #8b8b94);
+  --danger: light-dark(#b91c1c, #fca5a5);
+  --success: light-dark(#166534, #86efac);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  /* Height of the bottom navigation. */
+  --nav: calc(4.375rem + env(safe-area-inset-bottom, 0px));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The hidden attribute wins over any display rule below. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+header,
+main {
+  max-width: 34rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+html {
+  /* A focused control is scrolled clear of the status bar. */
+  scroll-padding-bottom: calc(var(--nav) + 6rem);
+}
+
+main {
+  /* Keeps the last controls above the status bar and the navigation. */
+  padding-block: 0.5rem calc(var(--nav) + 6rem);
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.375rem;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin-block: 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+/* Bottom navigation, within reach of the thumb. */
+.tabs {
+  position: fixed;
+  z-index: 1;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.tab {
+  --icon-size: 1.375rem;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  max-width: 8rem;
+  min-height: 3.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#tab-read {
+  --icon: var(--icon-scan);
+}
+
+#tab-write {
+  --icon: var(--icon-write);
+}
+
+#tab-library {
+  --icon: var(--icon-tags);
+}
+
+#tab-security {
+  --icon: var(--icon-shield);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+@media (forced-colors: active) {
+  .tab[aria-selected='true'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
+button:where(.primary, .secondary, .danger, .tertiary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  text-wrap: balance;
+  /* Transparent borders show up in forced colors. */
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+  user-select: none;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0.25rem 0.875rem color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+button.secondary {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+button.danger {
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+  color: var(--danger);
+}
+
+button.tertiary {
+  background: transparent;
+  color: var(--muted);
+}
+
+/* Every control answers a press, since the tap highlight is replaced. */
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  button:where(.primary, .secondary, .danger, .tertiary):enabled:hover {
+    background-image: linear-gradient(rgb(127 127 127 / 0.14) 0 0);
+  }
+}
+
+button:where(.primary, .secondary, .danger, .tertiary):enabled:active {
+  background-image: linear-gradient(rgb(127 127 127 / 0.26) 0 0);
+  box-shadow: none;
+}
+
+button:where(.primary, .secondary, .danger, .tertiary, .tab):enabled:active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:where(.primary, .secondary, .danger, .tertiary, .tab) {
+    transition:
+      scale 0.15s ease-out,
+      box-shadow 0.15s ease-out;
+  }
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:disabled {
+  box-shadow: none;
+}
+
+#install,
+.secret button {
+  min-height: 44px;
+  padding-inline: 1rem;
+}
+
+/* Identification: one column, the first available method standing out. */
+#auth {
+  text-align: center;
+}
+
+#auth .badge {
+  --icon-size: 1.5rem;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+#auth h1 {
+  margin-block-end: 0.25rem;
+}
+
+#auth-reason {
+  margin-block: 0 1.25rem;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+#auth-passkey {
+  width: 100%;
+}
+
+#auth form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: start;
+}
+
+#auth form input {
+  margin-block-end: 0.25rem;
+}
+
+/* "ou" between two methods. */
+#auth-passkey:not([hidden]) ~ form::before,
+#auth-password-form:not([hidden]) ~ #auth-totp-form::before {
+  content: 'ou';
+  align-self: center;
+  margin-block: 0.5rem 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+#auth-passkey:not([hidden]) ~ form button.primary,
+#auth-password-form:not([hidden]) ~ #auth-totp-form button.primary {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+#auth-error {
+  justify-content: center;
+}
+
+#auth-error:empty {
+  margin: 0;
+}
+
+#auth-cancel,
+#confirm-cancel {
+  width: 100%;
+  margin-block-start: 0.5rem;
+}
+
+.box > button,
+.box > details > button,
+details.box > button,
+details.box > div > button {
+  width: 100%;
+}
+
+.box > button,
+details.box > div > button {
+  margin-block-start: 0.75rem;
+}
+
+/* The large scan target, which shrinks once a tag is shown. */
+#scan {
+  --icon: var(--icon-nfc);
+  --icon-size: 4.5rem;
+  position: relative;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  min-height: 14rem;
+  margin-block-start: 0.5rem;
+  border-radius: 2rem;
+  box-shadow: 0 0.75rem 2rem color-mix(in srgb, var(--accent) 32%, transparent);
+  background: linear-gradient(160deg, var(--accent), color-mix(in oklab, var(--accent) 72%, light-dark(#a21caf, #f0abfc)));
+  font-size: 1.25rem;
+}
+
+#scan-hint {
+  margin-block: 0.75rem;
+  text-align: center;
+}
+
+#panel-read:has(#read-result:not([hidden])) #scan {
+  --icon-size: 1.25rem;
+  flex-direction: row;
+  gap: 0.5rem;
+  min-height: 52px;
+  margin-block-end: 1rem;
+  border-radius: 0.875rem;
+  font-size: 1rem;
+}
+
+#panel-read:has(#read-result:not([hidden])) #scan-hint {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#stop:not([hidden])) #scan::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--accent);
+    border-radius: inherit;
+    animation: halo 1.6s ease-out infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes halo {
+  from {
+    opacity: 0.7;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.05 1.12;
+  }
+}
+
+/* Each group of controls sits on its own surface. */
+.box {
+  margin-block: 0 0.875rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--surface);
+}
+
+.box > :last-child {
+  margin-block-end: 0;
+}
+
+.box > button + .field {
+  margin-block-start: 0.875rem;
+}
+
+#size:empty {
+  margin: 0;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field,
+#name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block-end: 1rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input:not([type='checkbox']),
+textarea,
+select {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+input[type='file'] {
+  border-style: dashed;
+}
+
+input::file-selector-button {
+  min-height: 2.125rem;
+  margin-inline-end: 0.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+textarea {
+  resize: vertical;
+}
+
+[aria-invalid='true'] {
+  border: 2px solid var(--danger) !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* On a field, the ring replaces the border instead of doubling it. */
+:where(input:not([type='checkbox'], [type='file']), textarea, select):focus-visible {
+  border-color: transparent;
+  outline-offset: -2px;
+}
+
+.error {
+  --icon: var(--icon-warning);
+  --icon-size: 1rem;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.error:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.check {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 48px;
+  padding-block: 0.25rem;
+  font-weight: 400;
+}
+
+/* A checkbox drawn as a switch: Chrome has no native one. */
+.check input[switch] {
+  display: grid;
+  align-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 2rem;
+  margin: 0;
+  padding: 2px;
+  appearance: none;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--field);
+  cursor: pointer;
+}
+
+.check input[switch]::before {
+  content: '';
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.check input[switch]:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.check input[switch]:checked::before {
+  translate: 1.25rem;
+  background: var(--on-accent);
+}
+
+.check input[switch]:disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .check input[switch]::before {
+    transition: translate 0.15s ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .check input[switch]::before {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .check input[switch]:checked {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .check input[switch]:checked::before {
+    background: HighlightText;
+  }
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.warning,
+.state,
+.signature {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--surface));
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--tone) 8%, var(--surface));
+}
+
+.warning::before,
+.state::before,
+.signature::before {
+  /* Level with the first line of text. */
+  margin-block-start: 0.125rem;
+}
+
+.warning {
+  --tone: var(--danger);
+  --icon: var(--icon-warning);
+  --icon-color: var(--danger);
+}
+
+.state {
+  --tone: var(--muted);
+  --icon: var(--icon-lock-open);
+  font-weight: 600;
+}
+
+.state[data-active='true'] {
+  --tone: var(--success);
+  --icon: var(--icon-lock);
+  --icon-color: var(--success);
+}
+
+.facts {
+  padding-inline-start: 1.1rem;
+}
+
+.facts li {
+  margin-block-end: 0.25rem;
+}
+
+.facts strong {
+  color: var(--text);
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding-block: 0.5rem;
+  list-style: none;
+  font-weight: 600;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+summary::before {
+  --icon: var(--icon-chevron);
+  rotate: -90deg;
+}
+
+details[open] > summary::before {
+  rotate: 0deg;
+}
+
+details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  /* Room around focus rings, which clipping would cut. */
+  overflow-clip-margin: 6px;
+  contain: layout;
+}
+
+details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  summary::before {
+    transition: rotate 0.2s;
+  }
+
+  details::details-content {
+    transition: block-size, content-visibility;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+details.box {
+  padding-block: 0.25rem;
+}
+
+details.box > :last-child {
+  margin-block-end: 0.75rem;
+}
+
+.box details:not(.card details) {
+  margin-block: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+}
+
+.box details:not(.card details) > :last-child {
+  margin-block-end: 0.75rem;
+}
+
+.card {
+  margin-block-end: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--surface);
+}
+
+.box .card {
+  border-color: transparent;
+  background: var(--field);
+}
+
+.card p {
+  margin-block: 0 0.5rem;
+}
+
+.list > :last-child {
+  margin-block-end: 0;
+}
+
+.card .card {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.card details {
+  margin: 0;
+}
+
+.card dl {
+  margin: 0;
+}
+
+.card dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.card dd {
+  margin: 0 0 0.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.list {
+  margin-block: 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.actions,
+.inline {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.actions {
+  flex-wrap: wrap;
+}
+
+.actions > button {
+  flex: 1 1 9rem;
+}
+
+.inline input {
+  flex: 1;
+  min-width: 0;
+}
+
+figure {
+  margin: 1rem 0;
+  text-align: center;
+}
+
+figure img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* A floating card, above the system gesture area. */
+.status-bar {
+  --tone: var(--accent);
+  --icon: var(--icon-info);
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--nav) + 0.5rem);
+  z-index: 2;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100% - 1.5rem, 32rem);
+  margin-inline: auto;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--surface));
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--tone) 8%, var(--surface));
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.18);
+}
+
+.status-bar:has(#status:empty):has(#stop[hidden]) {
+  visibility: hidden;
+}
+
+.status-bar[data-tone='wait'] {
+  --icon: var(--icon-nfc);
+}
+
+.status-bar[data-tone='success'] {
+  --tone: var(--success);
+  --icon: var(--icon-success);
+}
+
+.status-bar[data-tone='error'] {
+  --tone: var(--danger);
+  --icon: var(--icon-failure);
+}
+
+.status-icon {
+  --icon-color: var(--surface);
+  --icon-size: 1.375rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.status-bar p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.status-bar button.secondary {
+  flex: none;
+  min-height: 44px;
+  padding: 0.25rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 18%, var(--surface));
+  color: var(--text);
+  font-size: 0.9375rem;
+}
+
+/* A ring spreading from the icon while a tag is expected. */
+@media (prefers-reduced-motion: no-preference) {
+  .status-bar[data-tone='wait'] .status-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--tone);
+    border-radius: 50%;
+    animation: ring 1.6s ease-out infinite;
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.8;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+#read-actions {
+  margin-block-end: 1rem;
+}
+
+#read-actions button {
+  flex: 1 1 12rem;
+}
+
+.signature {
+  --tone: var(--muted);
+  --icon: var(--icon-shield);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.signature[data-status='valid'] {
+  --tone: var(--success);
+  --icon: var(--icon-shield-check);
+  --icon-color: var(--success);
+}
+
+.signature[data-status='invalid'] {
+  --tone: var(--danger);
+  --icon: var(--icon-shield-invalid);
+  --icon-color: var(--danger);
+}
+
+.signature[data-status='unknown'] {
+  --icon: var(--icon-shield-unknown);
+}
+
+code,
+#key-public {
+  overflow-wrap: anywhere;
+}
+
+#confirm-message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+#confirm-slot {
+  margin-block: 0.5rem 1rem;
+}
+
+/* Slide to confirm: a pill-shaped track and a round handle following the finger. */
+.slide {
+  --tone: var(--danger);
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 56px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--tone) 14%, var(--surface));
+  border: 1.5px solid var(--tone);
+  border-radius: 999px;
+  touch-action: pan-y;
+  user-select: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.slide--primary {
+  --tone: var(--accent);
+}
+
+/* Nearly at the end of a non-destructive action. */
+.slide--ready {
+  --tone: var(--success);
+}
+
+.slide__label {
+  /* Same space on both sides: the label stays centred in the whole track. */
+  padding-inline: 56px;
+  color: color-mix(in srgb, var(--tone) 70%, var(--text));
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+.slide__handle {
+  position: absolute;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--surface);
+  touch-action: none;
+  cursor: grab;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.slide--drag .slide__handle {
+  cursor: grabbing;
+  transition: background-color 0.2s ease;
+}
+
+.slide__handle svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide__handle {
+    transition: none;
+  }
+}
+
+dialog {
+  width: min(100% - 2rem, 26rem);
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.3);
+}
+
+/* On a phone, the confirmation slides within reach of the thumb. It has no text field, so no keyboard covers it. */
+@media (max-width: 34rem) {
+  #confirm {
+    width: 100%;
+    max-width: 100%;
+    margin-block-end: 0;
+    padding-block-end: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+}
+
+/* Near the top of a phone screen, so that the keyboard does not cover the buttons. */
+@media (max-width: 34rem) {
+  #auth {
+    margin-block: max(1rem, 5dvh) auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-in 0.2s ease-out;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+dialog h1 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}

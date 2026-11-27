@@ -1,0 +1,100 @@
+---
+import LibraryPanel from '../components/LibraryPanel.astro';
+import ReadPanel from '../components/ReadPanel.astro';
+import SecurityPanel from '../components/SecurityPanel.astro';
+import WritePanel from '../components/WritePanel.astro';
+import '../styles/icons.css';
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pastille : lire et écrire des tags NFC</title>
+    <meta name="description" content="Lire, écrire et gérer des tags NFC depuis Chrome sur Android." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f2f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0f13" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <h1 class="brand"><img src="/icon.svg" alt="" width="40" height="40" /> Pastille</h1>
+        <button type="button" class="secondary" id="install" data-icon="download" hidden>Installer</button>
+      </div>
+      <div class="tabs" focusgroup="tablist nomemory" aria-label="Sections">
+        <button type="button" class="tab" id="tab-read" data-panel="read" aria-selected="true" focusgroupstart>
+          Lire
+        </button>
+        <button type="button" class="tab" id="tab-write" data-panel="write" aria-selected="false">Écrire</button>
+        <button type="button" class="tab" id="tab-library" data-panel="library" aria-selected="false">Mes tags</button>
+        <button type="button" class="tab" id="tab-security" data-panel="security" aria-selected="false">
+          Sécurité
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <noscript><p class="warning">JavaScript est nécessaire.</p></noscript>
+      <p class="warning" id="support" hidden></p>
+      <!-- Disabled as a whole when NFC is unavailable. The tabs stay usable. -->
+      <fieldset id="controls">
+        <ReadPanel />
+        <WritePanel />
+        <LibraryPanel />
+        <SecurityPanel />
+      </fieldset>
+    </main>
+
+    <div class="status-bar" id="status-bar">
+      <span class="status-icon" aria-hidden="true"></span>
+      <p id="status" role="status"></p>
+      <button type="button" class="secondary" id="stop" hidden>Arrêter</button>
+    </div>
+
+    <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <h1 id="confirm-title"></h1>
+      <p id="confirm-message"></p>
+      <div id="confirm-slot"></div>
+      <form method="dialog" class="actions">
+        <button class="tertiary" id="confirm-cancel" autofocus>Annuler</button>
+      </form>
+    </dialog>
+
+    <dialog id="auth" aria-labelledby="auth-title" aria-describedby="auth-reason">
+      <span class="badge" data-icon="lock" aria-hidden="true"></span>
+      <h1 id="auth-title">Identification</h1>
+      <p id="auth-reason"></p>
+      <button type="button" class="primary" id="auth-passkey" data-icon="key">Passkey ou clé de sécurité</button>
+      <form id="auth-password-form">
+        <input type="text" name="username" autocomplete="username" value="Pastille" readonly hidden />
+        <label for="auth-password">Mot de passe</label>
+        <input type="password" id="auth-password" autocomplete="current-password" enterkeyhint="go" required />
+        <button type="submit" class="primary">Valider</button>
+      </form>
+      <form id="auth-totp-form">
+        <label for="auth-totp">Code à 6 chiffres</label>
+        <input
+          type="text"
+          id="auth-totp"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="7"
+          enterkeyhint="go"
+          required
+        />
+        <button type="submit" class="primary">Valider</button>
+      </form>
+      <p class="error" id="auth-error" role="alert"></p>
+      <button type="button" class="tertiary" id="auth-cancel">Annuler</button>
+    </dialog>
+
+    <script>
+      import '../scripts/app.ts';
+    </script>
+  </body>
+</html>

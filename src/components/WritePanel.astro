@@ -1,0 +1,117 @@
+---
+import { CONTENT_TYPES, type ContentType } from '../lib/payloads.ts';
+
+const types = Object.entries(CONTENT_TYPES) as [ContentType, (typeof CONTENT_TYPES)[ContentType]][];
+---
+
+<div class="panel" id="panel-write" role="tabpanel" aria-labelledby="tab-write" hidden>
+  <form class="box" id="write-form" novalidate>
+    <div class="field">
+      <label for="content-type">Type de contenu</label>
+      <select id="content-type">
+        {types.map(([type, definition]) => <option value={type}>{definition.label}</option>)}
+      </select>
+    </div>
+
+    {
+      types.map(([type, definition], index) => (
+        <fieldset data-type={type} hidden={index > 0} disabled={index > 0}>
+          <legend class="visually-hidden">{definition.label}</legend>
+          {definition.warning && <p class="warning">{definition.warning}</p>}
+          {definition.fields.map((field) => {
+            const id = `field-${type}-${field.name}`;
+            const shared = {
+              id,
+              name: field.name,
+              required: field.required,
+              'aria-describedby': `${field.hint ? `hint-${type}-${field.name} ` : ''}error-${type}-${field.name}`,
+              ...(field.raw ? { autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false' as const } : {}),
+            };
+            return (
+              <div class="field">
+                <label for={id}>
+                  {field.label}
+                  {field.required && <span aria-hidden="true"> *</span>}
+                </label>
+                {field.hint && (
+                  <span class="muted" id={`hint-${type}-${field.name}`}>
+                    {field.hint}
+                  </span>
+                )}
+                {field.control === 'textarea' ? (
+                  <textarea {...shared} rows="4" />
+                ) : field.control === 'select' ? (
+                  <select {...shared}>
+                    {field.options?.map((option) => <option value={option.value}>{option.label}</option>)}
+                  </select>
+                ) : (
+                  <input
+                    {...shared}
+                    type={field.inputType ?? 'text'}
+                    inputmode={field.inputMode}
+                    autocomplete="off"
+                  />
+                )}
+                <span class="error" id={`error-${type}-${field.name}`} />
+                {field.secret && (
+                  <label class="check">
+                    <input type="checkbox" role="switch" {...{ switch: true }} id="show-password" /> Afficher le mot de passe
+                  </label>
+                )}
+              </div>
+            );
+          })}
+        </fieldset>
+      ))
+    }
+
+    <label class="check">
+      <input type="checkbox" role="switch" {...{ switch: true }} id="verify" /> Vérifier après écriture (retirer puis rapprocher le tag)
+    </label>
+    <label class="check">
+      <input type="checkbox" role="switch" {...{ switch: true }} id="series" /> Série : écrire ce contenu sur plusieurs tags
+    </label>
+
+    <div id="sign-option" hidden>
+      <label class="check">
+        <input type="checkbox" role="switch" {...{ switch: true }} id="sign" checked /> Signer le contenu avec ma clé
+      </label>
+    </div>
+
+    <button type="submit" class="primary" data-icon="write">Écrire sur le tag</button>
+    <p class="muted" id="size"></p>
+
+    <button type="button" class="secondary" id="show-qr" data-icon="qr">Afficher le QR code</button>
+    <figure id="qr" hidden>
+      <img id="qr-image" alt="QR code du contenu saisi" width="256" height="256" />
+      <figcaption>Pour les téléphones sans NFC.</figcaption>
+    </figure>
+  </form>
+
+  <details class="box">
+    <summary>Enregistrer comme modèle</summary>
+    <label for="template-name">Nom du modèle</label>
+    <input type="text" id="template-name" autocomplete="off" placeholder="Wi-Fi invités" />
+    <label class="check">
+      <input type="checkbox" role="switch" {...{ switch: true }} id="template-secret" /> Enregistrer aussi le mot de passe (en clair sur ce téléphone)
+    </label>
+    <button type="button" class="secondary" id="save-template" data-icon="save">Enregistrer le modèle</button>
+  </details>
+
+  <details class="box" id="copy-details">
+    <summary>Copier un tag</summary>
+    <p>Copie le contenu NDEF. Le numéro de série et les badges ne sont pas copiables.</p>
+    <button type="button" class="secondary" id="copy-read" data-icon="scan">1. Lire le tag source</button>
+    <div id="copy-result" hidden>
+      <div id="copy-records"></div>
+      <p class="muted" id="copy-size"></p>
+      <button type="button" class="primary" id="copy-write" data-icon="write">2. Écrire sur un autre tag</button>
+    </div>
+  </details>
+
+  <section class="box" aria-labelledby="erase-title">
+    <h2 id="erase-title">Vider un tag</h2>
+    <p class="muted">Supprime tout le contenu. Le tag reste réutilisable.</p>
+    <button type="button" class="danger" id="erase" data-icon="eraser">Vider un tag</button>
+  </section>
+</div>

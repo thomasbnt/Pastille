@@ -1,0 +1,23 @@
+<div class="panel" id="panel-read" role="tabpanel" aria-labelledby="tab-read">
+  <button type="button" class="primary" id="scan">Scanner un tag</button>
+  <p class="muted" id="scan-hint">Appuie, puis approche un tag du dos du téléphone.</p>
+
+  <section id="read-result" aria-labelledby="read-title" hidden>
+    <h2 id="read-title">Tag scanné</h2>
+    <p class="muted" id="read-serial"></p>
+    <p class="signature" id="read-signature" hidden></p>
+    <div id="read-records"></div>
+    <div class="actions" id="read-actions">
+      <button type="button" class="secondary" id="copy-text" data-icon="copy">Copier le texte</button>
+      <button type="button" class="secondary" id="rewrite" data-icon="write">Écrire sur un autre tag</button>
+      <button type="button" class="danger" id="empty-scanned" data-icon="eraser">Vider ce tag</button>
+    </div>
+    <form class="box" id="name-form">
+      <label for="tag-name">Nom de ce tag (vide pour le retirer)</label>
+      <div class="inline">
+        <input type="text" id="tag-name" autocomplete="off" placeholder="Wi-Fi du salon" />
+        <button type="submit" class="secondary">Enregistrer</button>
+      </div>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,32 @@
+<div class="panel" id="panel-library" role="tabpanel" aria-labelledby="tab-library" hidden>
+  <section class="box" aria-labelledby="templates-title">
+    <h2 id="templates-title">Modèles</h2>
+    <ul class="list" id="templates"></ul>
+  </section>
+
+  <section class="box" aria-labelledby="inventory-title">
+    <h2 id="inventory-title">Inventaire</h2>
+    <ul class="list" id="inventory"></ul>
+  </section>
+
+  <section class="box" aria-labelledby="history-title">
+    <h2 id="history-title">Historique</h2>
+    <label class="check"><input type="checkbox" role="switch" {...{ switch: true }} id="history-enabled" checked /> Enregistrer les scans</label>
+    <ul class="list" id="history"></ul>
+    <button type="button" class="danger" id="clear-history" hidden>Effacer l’historique</button>
+  </section>
+
+  <section class="box" aria-labelledby="backup-title">
+    <h2 id="backup-title">Sauvegarde</h2>
+    <p class="muted">
+      Inventaire et modèles dans un fichier. Les mots de passe Wi-Fi enregistrés dans les modèles y figurent en clair.
+    </p>
+    <button type="button" class="secondary" id="export" data-icon="download">Exporter</button>
+    <div class="field">
+      <label for="import-file">Importer une sauvegarde</label>
+      <input type="file" id="import-file" accept=".json,application/json" />
+    </div>
+  </section>
+
+  <p class="muted">Ces données restent sur ce téléphone.</p>
+</div>

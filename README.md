@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="https://pastille.thomasbnt.dev/"><strong>pastille.thomasbnt.dev</strong></a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white" alt="Astro 7">
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6">
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.23.4-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 22.23.4 ou plus récent">
@@ -78,9 +82,18 @@ L'application répond sur `http://localhost:4330`.
 | **Mes tags** | Modèles, inventaire, historique désactivable, sauvegarde et import en JSON |
 | **Sécurité** | Protection de l'écriture, signature, clés de confiance |
 
-**Contenus pris en charge** : texte, lien, appel, e-mail, SMS, position, Wi-Fi, Bluetooth, contact, application Android et type MIME libre.
+**Contenus pris en charge** : texte, texte à afficher, lien, appel, e-mail, SMS, position, Wi-Fi, Bluetooth, contact, application Android et type MIME libre.
 
 **En tant qu'application** : installable, utilisable hors ligne et proposée dans le menu « Partager » d'Android (version construite et installée, en HTTPS).
+
+### Texte et affichage au scan
+
+| Type | Application fermée, le scan | Contenu du tag |
+| --- | --- | --- |
+| Texte | N'affiche rien : Android n'ouvre aucune application pour du texte brut | Le texte seul |
+| Texte à afficher | Ouvre le navigateur sur le texte | Un lien `https://pastille.thomasbnt.dev/t/#…` |
+
+Le texte suit le `#` : le navigateur ne l'envoie pas au serveur. Toute personne qui scanne le tag peut le lire. L'adresse occupe environ 27 octets, et une lettre accentuée en occupe 6. L'adresse du site de production est fixée dans [textpage.ts](src/lib/textpage.ts) : la changer rend les tags déjà écrits dépendants de l'ancienne.
 
 Écrire ne demande aucune confirmation : il suffit d'approcher le tag, ou d'appuyer sur « Arrêter ». Vider ou supprimer se confirme en glissant. Pastille ne verrouille jamais un tag.
 
@@ -170,7 +183,7 @@ Les identifiants enregistrés sur le téléphone ou écrits sur les tags (`effle
 
 ## Mise en production
 
-`pnpm build` produit un site statique dans `dist/`. [wrangler.jsonc](wrangler.jsonc) le déploie en static assets sur Cloudflare Workers (HTTPS inclus), avec les en-têtes de sécurité de [public/_headers](public/_headers) :
+Le site de production est [pastille.thomasbnt.dev](https://pastille.thomasbnt.dev/). `pnpm build` produit un site statique dans `dist/`. [wrangler.jsonc](wrangler.jsonc) le déploie en static assets sur Cloudflare Workers (HTTPS inclus), avec les en-têtes de sécurité de [public/_headers](public/_headers) :
 
 ```sh
 pnpm build

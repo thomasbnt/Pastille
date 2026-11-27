@@ -1,19 +1,16 @@
-<p align="center">
-  <img src="public/icon.svg" alt="Logo de Pastille" width="128" height="128">
-</p>
+<!-- Tall enough for the title, the text and the badges to stay beside the logo. -->
+<img src="public/icon.svg" alt="Logo de Pastille" width="200" height="200" align="left" hspace="12">
 
-<h1 align="center">Pastille</h1>
+<!-- A level 3 heading: GitHub underlines higher levels, and the line would cross the logo. -->
+<h3>Pastille</h3>
 
-<p align="center">
+<p>
   <strong>Lire, écrire et gérer des tags NFC depuis le navigateur.</strong><br>
-  Sans compte, sans serveur : les données restent sur le téléphone.
-</p>
-
-<p align="center">
+  Sans compte, sans serveur : les données restent sur le téléphone.<br>
   <a href="https://pastille.thomasbnt.dev/"><strong>pastille.thomasbnt.dev</strong></a>
 </p>
 
-<p align="center">
+<p>
   <img src="https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white" alt="Astro 7">
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6">
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.23.4-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 22.23.4 ou plus récent">
@@ -24,7 +21,9 @@
   <img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white" alt="Déploiement sur Cloudflare Workers">
 </p>
 
-<p align="center">
+<br clear="left">
+
+<p>
   <a href="#prérequis">Prérequis</a> ·
   <a href="#démarrage">Démarrage</a> ·
   <a href="#fonctions">Fonctions</a> ·

@@ -1,0 +1,185 @@
+<p align="center">
+  <img src="public/icon.svg" alt="Logo de Pastille" width="128" height="128">
+</p>
+
+<h1 align="center">Pastille</h1>
+
+<p align="center">
+  <strong>Lire, écrire et gérer des tags NFC depuis le navigateur.</strong><br>
+  Sans compte, sans serveur : les données restent sur le téléphone.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white" alt="Astro 7">
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6">
+  <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.23.4-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 22.23.4 ou plus récent">
+  <img src="https://img.shields.io/badge/pnpm-9-F69220?logo=pnpm&logoColor=white" alt="pnpm 9">
+  <br>
+  <img src="https://img.shields.io/badge/Web%20NFC-Chrome%20Android-4285F4?logo=googlechrome&logoColor=white" alt="Web NFC, Chrome sur Android">
+  <img src="https://img.shields.io/badge/PWA-hors%20ligne-5A0FC8?logo=pwa&logoColor=white" alt="Application web installable, utilisable hors ligne">
+  <img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white" alt="Déploiement sur Cloudflare Workers">
+</p>
+
+<p align="center">
+  <a href="#prérequis">Prérequis</a> ·
+  <a href="#démarrage">Démarrage</a> ·
+  <a href="#fonctions">Fonctions</a> ·
+  <a href="#tester-sur-le-téléphone">Tester sur le téléphone</a> ·
+  <a href="#sécurité">Sécurité</a> ·
+  <a href="#mise-en-production">Mise en production</a>
+</p>
+
+> [!IMPORTANT]
+> La lecture et l'écriture NFC fonctionnent uniquement avec **Chrome sur Android**. Sur ordinateur et sur iPhone, l'application s'affiche mais ses commandes sont désactivées.
+
+## Prérequis
+
+### Pour développer
+
+| Outil | Version | Remarque |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org/) | 22.23.4 ou plus récent | Exécute aussi les tests TypeScript |
+| [pnpm](https://pnpm.io/) | 9 | Gestionnaire de paquets du projet |
+
+### Pour utiliser le NFC
+
+| Élément | Détail |
+| --- | --- |
+| Téléphone | Android avec une puce NFC, activée dans les réglages |
+| Navigateur | Chrome pour Android |
+| Tags | Compatibles NDEF, par exemple NTAG213, NTAG215 ou NTAG216 |
+| Adresse | HTTPS ou `http://localhost` |
+
+Aucune clé n'est nécessaire : un tag non verrouillé peut être lu et réécrit par n'importe quel téléphone. La signature et la protection de Pastille sont facultatives.
+
+## Démarrage
+
+```sh
+pnpm install
+pnpm dev
+```
+
+L'application répond sur `http://localhost:4330`.
+
+| Commande | Rôle |
+| --- | --- |
+| `pnpm dev` | Serveur de développement, accessible sur le réseau local |
+| `pnpm build` | Site statique dans `dist/` |
+| `pnpm preview` | Sert `dist/`, avec le mode hors ligne |
+| `pnpm test` | Tests unitaires |
+| `pnpm check` | Vérification des types |
+
+## Fonctions
+
+| Onglet | Ce qu'on y fait |
+| --- | --- |
+| **Lire** | Voir le contenu et l'état de la signature, copier le texte, réécrire sur un autre tag, vider le tag, nommer le tag |
+| **Écrire** | Créer un contenu, vérifier après écriture, écrire en série, copier, vider un tag, générer un QR code |
+| **Mes tags** | Modèles, inventaire, historique désactivable, sauvegarde et import en JSON |
+| **Sécurité** | Protection de l'écriture, signature, clés de confiance |
+
+**Contenus pris en charge** : texte, lien, appel, e-mail, SMS, position, Wi-Fi, Bluetooth, contact, application Android et type MIME libre.
+
+**En tant qu'application** : installable, utilisable hors ligne et proposée dans le menu « Partager » d'Android (version construite et installée, en HTTPS).
+
+Écrire ne demande aucune confirmation : il suffit d'approcher le tag, ou d'appuyer sur « Arrêter ». Vider ou supprimer se confirme en glissant. Pastille ne verrouille jamais un tag.
+
+## Tester sur le téléphone
+
+Web NFC exige un contexte sécurisé : `http://localhost` convient, `http://192.168.x.x` non.
+
+### Par USB (recommandé)
+
+1. Sur le téléphone, activer les options pour les développeurs puis le débogage USB.
+2. Brancher le téléphone et lancer `pnpm dev`.
+3. Dans Chrome sur l'ordinateur, ouvrir `chrome://inspect/#devices`.
+4. Dans **Port forwarding**, ajouter `4330` vers `localhost:4330` et cocher l'activation.
+5. Accepter la demande de débogage sur le téléphone, puis y ouvrir `http://localhost:4330`.
+
+<details>
+<summary><strong>Sous WSL2</strong></summary>
+
+Utiliser le Chrome de Windows. En mode réseau `mirrored`, ouvrir l'application sur le PC avec `http://127.0.0.1:4330` : l'adresse IP du PC expire, et `localhost` peut expirer aussi. Si le port forwarding vers `localhost:4330` ne charge pas, viser `127.0.0.1:4330`.
+
+</details>
+
+<details>
+<summary><strong>Sans câble</strong></summary>
+
+Sur le téléphone, ouvrir `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, ajouter `http://IP-DU-PC:4330`, activer, puis relancer Chrome. Désactiver ce réglage après les tests. Sous WSL2, le réseau doit en plus être configuré pour rendre le port accessible (mode réseau `mirrored` ou redirection de port).
+
+</details>
+
+## Sécurité
+
+### Protection de l'écriture
+
+Au choix : mot de passe, code 2FA à 6 chiffres (TOTP), passkey ou clé de sécurité. Un seul moyen suffit, sans limite d'essais. Une fois la protection active :
+
+| Action | Protection active, identification de plus de 30 minutes | Sinon |
+| --- | --- | --- |
+| Écrire, copier | Identification | Rien |
+| Vider un tag, supprimer un moyen d'identification ou une clé | Identification | Glissement |
+| Autres réglages de sécurité | Identification | Rien |
+
+Une identification vaut pour toutes ces actions pendant 30 minutes. Recharger la page la redemande.
+
+> [!WARNING]
+> Cette protection agit dans Pastille seulement. La vérification a lieu dans le navigateur et le tag ne reçoit aucun mot de passe (Web NFC ne le permet pas) : une autre application NFC peut écrire sur un tag non verrouillé. Une personne qui peut effacer les données du site ou ouvrir les outils de développement contourne la protection.
+
+La clé 2FA est enregistrée sur le téléphone. Les passkeys exigent HTTPS ou `http://localhost`, pas une adresse IP.
+
+### Signature
+
+Une clé ECDSA P-256 est créée dans le navigateur, sans export possible de la partie privée. La signature couvre le contenu et le numéro de série du tag, et occupe environ 90 octets.
+
+| État à la lecture | Signification |
+| --- | --- |
+| Valide | Contenu intact, signé par une clé connue |
+| Invalide | Contenu modifié, ou copié sur un autre tag |
+| Clé inconnue | Signé par une clé absente des clés de confiance |
+| Non signé | Aucune signature sur le tag |
+
+Pour vérifier un tag sur un autre téléphone, y ajouter la clé publique aux clés de confiance.
+
+Une signature ne prouve pas que le contenu est le plus récent (un ancien contenu signé peut être réécrit sur le même tag), et certains tags spéciaux permettent de choisir leur numéro de série. Effacer les données du site détruit la clé privée.
+
+## Limites
+
+- Le Wi-Fi et le Bluetooth dépendent de la version d'Android et du fabricant. Ils s'activent en approchant le tag quand l'application est fermée.
+- Le mot de passe Wi-Fi est écrit en clair sur le tag.
+- La copie porte sur le contenu NDEF, pas sur le numéro de série : un badge ne peut pas être cloné.
+- La taille affichée avant écriture est une estimation.
+- Les mots de passe de puce (NTAG) restent hors de portée du navigateur.
+- Toutes les données restent dans le navigateur du téléphone. Effacer les données du site les supprime.
+
+## Structure
+
+```text
+src/
+  components/   un composant Astro par onglet
+  lib/          logique sans navigateur (NDEF, contenus, stockage, signature)
+  pages/        la page unique
+  scripts/      NFC et interface
+  styles/       feuilles de style et icônes
+public/         manifeste, service worker, logo, en-têtes de sécurité
+test/           tests unitaires
+```
+
+Les identifiants enregistrés sur le téléphone ou écrits sur les tags (`effleure:sig`, par exemple) reprennent l'ancien nom du projet. Les modifier rendrait illisibles les données et les signatures existantes.
+
+## Mise en production
+
+`pnpm build` produit un site statique dans `dist/`. [wrangler.jsonc](wrangler.jsonc) le déploie en static assets sur Cloudflare Workers (HTTPS inclus), avec les en-têtes de sécurité de [public/_headers](public/_headers) :
+
+```sh
+pnpm build
+pnpm dlx wrangler deploy
+```
+
+Les données locales, la clé de signature et les passkeys sont liées à l'adresse du site : elles ne suivent pas de `localhost` vers la production.
+
+## Crédits
+
+- Icônes [Lucide](https://lucide.dev/), licence ISC.
+- QR codes générés avec [qrcode](https://github.com/soldair/node-qrcode).

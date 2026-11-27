@@ -30,7 +30,8 @@ function precache() {
           hash.update(await readFile(join(root, file)));
         }
 
-        const urls = files.map((file) => (file === 'index.html' ? '/' : `/${file}`));
+        // A page is cached under the address visitors use: the host redirects ".../index.html" there.
+        const urls = files.map((file) => `/${file.replace(/(^|\/)index\.html$/, '$1')}`);
         const swPath = join(root, 'sw.js');
         const source = await readFile(swPath, 'utf8');
         await writeFile(

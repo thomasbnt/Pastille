@@ -41,8 +41,10 @@ self.addEventListener('fetch', (event) => {
           return (await cache.match('/', options)) ?? fetch('/');
         }
         // Network first, so an online visit never shows an outdated page.
-        // The app has a single page: it answers any navigation when offline.
-        return fetch(request).catch(async () => (await cache.match('/', options)) ?? Response.error());
+        // Offline, the requested page if it is cached, otherwise the app.
+        return fetch(request).catch(
+          async () => (await cache.match(request, options)) ?? (await cache.match('/', options)) ?? Response.error(),
+        );
       }
       // Built assets have a content hash in their name: the cache can be trusted.
       return (await cache.match(request, options)) ?? fetch(request);

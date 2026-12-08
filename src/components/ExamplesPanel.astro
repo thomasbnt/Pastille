@@ -1,0 +1,61 @@
+---
+import { EXAMPLES } from '../lib/examples.ts';
+import { buildRecord, CONTENT_TYPES, describeSize } from '../lib/payloads.ts';
+
+const examples = EXAMPLES.map((example) => {
+  const { type, values } = example.content;
+  const definition = CONTENT_TYPES[type];
+  const fields = definition.fields.map((field) => ({
+    label: field.label,
+    value: field.options?.find((option) => option.value === values[field.name])?.label ?? values[field.name],
+  }));
+  return {
+    ...example,
+    typeLabel: definition.label,
+    fields: fields.filter((field) => field.value),
+    size: describeSize([buildRecord(example.content)]),
+  };
+});
+---
+
+<div class="panel" id="panel-examples" role="tabpanel" aria-labelledby="tab-examples" hidden>
+  <h2>Ce qu’un tag peut faire</h2>
+  <p class="muted">
+    Les valeurs sont fictives : remplace-les avant d’écrire. Les tailles ne comptent pas la signature, qui ajoute environ
+    90 octets.
+  </p>
+
+  {
+    examples.map((example) => (
+      <details class="box" name="example">
+        <summary>{example.title}</summary>
+        <p>{example.effect}</p>
+        <div class="card">
+          <dl>
+            <dt>Type de contenu</dt>
+            <dd>{example.typeLabel}</dd>
+            {example.fields.map((field) => (
+              <>
+                <dt>{field.label}</dt>
+                <dd>{field.value}</dd>
+              </>
+            ))}
+          </dl>
+        </div>
+        <h3>Limites</h3>
+        <ul class="facts muted">
+          {example.limits.map((limit) => (
+            <li>{limit}</li>
+          ))}
+        </ul>
+        <p class="muted">{example.size}</p>
+        <button type="button" class="primary" data-icon="write" data-use-example={example.id}>
+          Utiliser cet exemple
+        </button>
+        <button type="button" class="secondary" data-icon="save" data-save-example={example.id}>
+          Enregistrer comme modèle
+        </button>
+      </details>
+    ))
+  }
+</div>

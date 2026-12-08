@@ -76,9 +76,10 @@ L'application répond sur `http://localhost:4330`.
 
 | Onglet | Ce qu'on y fait |
 | --- | --- |
-| **Lire** | Voir le contenu et l'état de la signature, copier le texte, réécrire sur un autre tag, vider le tag, nommer le tag |
-| **Écrire** | Créer un contenu, vérifier après écriture, écrire en série, copier, vider un tag, générer un QR code |
-| **Mes tags** | Modèles, inventaire, historique désactivable, sauvegarde et import en JSON |
+| **Lire** | Voir le contenu et l'état de la signature, modifier le contenu, copier le texte, réécrire sur un autre tag, vider le tag, nommer le tag |
+| **Écrire** | Créer un ou plusieurs contenus par tag, vérifier après écriture, écrire en série, copier, vider un tag, générer un QR code |
+| **Exemples** | Voir ce qu'un tag peut faire et ses limites, préremplir « Écrire » avec un exemple, l'enregistrer comme modèle (sans mot de passe). Les exemples sont dans [examples.ts](src/lib/examples.ts) |
+| **Mes tags** | Modèles, inventaire, historique désactivable, sauvegarde et import en JSON (inventaire, modèles, clés de confiance) |
 | **Sécurité** | Protection de l'écriture, signature, clés de confiance |
 
 **Contenus pris en charge** : texte, texte à afficher, lien, appel, e-mail, SMS, position, Wi-Fi, Bluetooth, contact, application Android et type MIME libre.
@@ -160,8 +161,10 @@ Une signature ne prouve pas que le contenu est le plus récent (un ancien conten
 
 - Le Wi-Fi et le Bluetooth dépendent de la version d'Android et du fabricant. Ils s'activent en approchant le tag quand l'application est fermée.
 - Le mot de passe Wi-Fi est écrit en clair sur le tag.
+- Pas de WPA3 : le [lecteur NFC d'Android](https://android.googlesource.com/platform/packages/modules/Nfc/+/refs/heads/main/NfcNci/src/com/android/nfc/NfcWifiProtectedSetup.java) ne connaît que les réseaux ouverts, WPA et WPA2. Un réseau mixte WPA2/WPA3 reste à essayer avec le choix WPA2.
 - La copie porte sur le contenu NDEF, pas sur le numéro de série : un badge ne peut pas être cloné.
 - La taille affichée avant écriture est une estimation.
+- « Modifier le contenu » n'est pas proposé pour un contenu sans équivalent dans le formulaire (image, donnée binaire, smart poster) : il reste copiable.
 - Les mots de passe de puce (NTAG) restent hors de portée du navigateur.
 - Toutes les données restent dans le navigateur du téléphone. Effacer les données du site les supprime.
 

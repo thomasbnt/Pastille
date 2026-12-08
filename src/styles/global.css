@@ -129,6 +129,10 @@ a {
   --icon: var(--icon-write);
 }
 
+#tab-examples {
+  --icon: var(--icon-examples);
+}
+
 #tab-library {
   --icon: var(--icon-tags);
 }
@@ -136,6 +140,7 @@ a {
 #tab-security {
   --icon: var(--icon-shield);
 }
+
 
 .tab[aria-selected='true'] {
   background: var(--accent-soft);

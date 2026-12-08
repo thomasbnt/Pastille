@@ -21,7 +21,7 @@ import { authorizeLoss, guard } from './auth.ts';
 import { loadSigningKey } from './keys.ts';
 import { refreshLibrary } from './library.ts';
 import { errorMessage, listen, readOnce, runOperation, write, type Reading } from './nfc.ts';
-import { $, confirmAction, library, renderRecords, setStatus } from './ui.ts';
+import { $, button, confirmAction, el, library, renderRecords, setStatus } from './ui.ts';
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
@@ -77,13 +77,75 @@ function showType(type: ContentType): void {
   hideOutputs();
 }
 
-/** Fills the form with a content coming from elsewhere. */
-export function loadContent({ type, values }: Content): void {
+function fillForm({ type, values }: Content): void {
   showType(type);
   for (const { name, options } of CONTENT_TYPES[type].fields) {
     control(type, name).value = values[name] ?? options?.[0]?.value ?? '';
     showError(type, name, '');
   }
+}
+
+// --- Several contents on one tag ---
+
+/** Contents written before the one in the form. */
+let extras: Content[] = [];
+
+function renderExtras(): void {
+  $('#extras-block').hidden = !extras.length;
+  $('#extras').replaceChildren(
+    ...extras.map((content, index) => {
+      const { label, fields } = CONTENT_TYPES[content.type];
+      const remove = button('Retirer', () => {
+        extras.splice(index, 1);
+        renderExtras();
+        hideOutputs();
+        $('#content-type').focus();
+      }, 'danger');
+      remove.setAttribute('aria-label', `Retirer : ${label}`);
+      return el(
+        'li',
+        { class: 'card' },
+        el('h3', {}, label),
+        el('p', { class: 'muted' }, content.values[fields[0]!.name] ?? ''),
+        remove,
+      );
+    }),
+  );
+}
+
+/** True when nothing was typed. Lists always have a value, so they do not count. */
+function formIsBlank(): boolean {
+  const { type, values } = currentContent();
+  return CONTENT_TYPES[type].fields.every((field) => field.options || !values[field.name]?.trim());
+}
+
+function addContent(): void {
+  const content = validContent();
+  if (!content) return;
+  extras.push(content);
+  fillForm({ type: content.type, values: {} });
+  renderExtras();
+  $('#content-type').focus();
+  setStatus('Contenu ajouté. Saisis le suivant, ou écris le tag.', 'success');
+}
+
+/** Every content to write, or null when the form is invalid. */
+function contentsToWrite(): Content[] | null {
+  if (extras.length && formIsBlank()) return extras;
+  const content = validContent();
+  return content && [...extras, content];
+}
+
+/** Fills the form with a content coming from elsewhere, replacing what was prepared. */
+export function loadContent(content: Content): void {
+  loadContents([content]);
+}
+
+/** Same with several contents: the last one stays editable in the form. */
+export function loadContents(contents: Content[]): void {
+  extras = contents.slice(0, -1);
+  renderExtras();
+  fillForm(contents.at(-1)!);
 }
 
 export function loadTemplate(template: Template): void {
@@ -208,9 +270,9 @@ async function writeSeries(records: WriteRecord[], signal: AbortSignal, sign?: S
 }
 
 async function submit(): Promise<void> {
-  const content = validContent();
-  if (!content) return;
-  const records = [buildRecord(content)];
+  const contents = contentsToWrite();
+  if (!contents) return;
+  const records = contents.map(buildRecord);
   const series = $<HTMLInputElement>('#series').checked;
   const verify = $<HTMLInputElement>('#verify').checked && !series;
   $('#size').textContent = sizeOf(records);
@@ -311,7 +373,11 @@ async function saveTemplate(): Promise<void> {
   }
   const content = validContent();
   if (!content) return;
-  const includeSecrets = $<HTMLInputElement>('#template-secret').checked;
+  await storeTemplate(content, name, $<HTMLInputElement>('#template-secret').checked);
+}
+
+/** Saves a template, asking before replacing one. Resolves to true once it is saved. */
+export async function storeTemplate(content: Content, name: string, includeSecrets: boolean): Promise<boolean> {
   if (library.templates().some((item) => item.name === name)) {
     const replace = await confirmAction(
       'Remplacer le modèle ?',
@@ -319,14 +385,15 @@ async function saveTemplate(): Promise<void> {
       'Glisser pour remplacer',
       'primary',
     );
-    if (!replace) return;
+    if (!replace) return false;
   }
   if (!library.saveTemplate({ ...content, id: crypto.randomUUID(), name }, includeSecrets)) {
     setStatus('Impossible d’enregistrer sur cet appareil.', 'error');
-    return;
+    return false;
   }
   refreshLibrary();
   setStatus(`Modèle « ${name} » enregistré.`, 'success');
+  return true;
 }
 
 export function initWrite(): void {
@@ -370,6 +437,7 @@ export function initWrite(): void {
     control('wifi', 'password').setAttribute('type', (event.target as HTMLInputElement).checked ? 'text' : 'password');
   });
 
+  $('#add-content').addEventListener('click', addContent);
   $('#show-qr').addEventListener('click', () => void showQr());
   $('#save-template').addEventListener('click', () => void saveTemplate());
   $('#erase').addEventListener('click', () => void emptyTag());

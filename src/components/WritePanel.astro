@@ -6,6 +6,15 @@ const types = Object.entries(CONTENT_TYPES) as [ContentType, (typeof CONTENT_TYP
 
 <div class="panel" id="panel-write" role="tabpanel" aria-labelledby="tab-write" hidden>
   <form class="box" id="write-form" novalidate>
+    <div id="extras-block" hidden>
+      <h3>Sera aussi écrit, avant le contenu ci-dessous</h3>
+      <ul class="list" id="extras"></ul>
+      <p class="muted">
+        Le premier contenu décide en général de ce qui se passe au scan : essaie sur le téléphone visé. Le QR code et le
+        modèle ne portent que sur le contenu saisi ci-dessous.
+      </p>
+    </div>
+
     <div class="field">
       <label for="content-type">Type de contenu</label>
       <select id="content-type">
@@ -64,6 +73,8 @@ const types = Object.entries(CONTENT_TYPES) as [ContentType, (typeof CONTENT_TYP
         </fieldset>
       ))
     }
+
+    <button type="button" class="tertiary" id="add-content">Ajouter un autre contenu au même tag</button>
 
     <label class="check">
       <input type="checkbox" role="switch" {...{ switch: true }} id="verify" /> Vérifier après écriture (retirer puis rapprocher le tag)

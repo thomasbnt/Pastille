@@ -1,5 +1,6 @@
 // "Lire" panel: continuous scan, signature check, actions on the content, tag naming and history.
 
+import { editableContents, type Editable } from '../lib/edit.ts';
 import { describeRecord, plainText, type Description, type RawRecord } from '../lib/ndef.ts';
 import {
   keyId,
@@ -59,6 +60,7 @@ async function onReading({ serialNumber, records }: Reading): Promise<void> {
     : 'Ce tag ne communique pas de numéro de série.';
   showSignature(verification, keys.length > 0);
   $('#read-records').replaceChildren(...renderRecords(descriptions));
+  $('#edit-content').hidden = !editableContents(content);
   $('#read-actions').hidden = !content.some((record) => record.recordType !== 'empty');
   // Without a serial number, the scanned tag cannot be told apart from another one.
   $('#empty-scanned').hidden = !serialNumber;
@@ -75,6 +77,7 @@ async function onReading({ serialNumber, records }: Reading): Promise<void> {
 export function initRead(
   onRewrite: (records: RawRecord[]) => void,
   onEmpty: (scanned: { serialNumber: string; label: string }) => Promise<boolean>,
+  onEdit: (editable: Editable) => void,
 ): void {
   $('#scan').addEventListener('click', () => {
     void runOperation(async (signal) => {
@@ -87,6 +90,12 @@ export function initRead(
     const text = plainText(last.descriptions);
     if (text) void copyText(text, 'Contenu copié (sans les mots de passe).');
     else setStatus('Aucun texte à copier.', 'error');
+  });
+  $('#edit-content').addEventListener('click', () => {
+    const editable = editableContents(last.records);
+    if (!editable) return;
+    stopOperation();
+    onEdit(editable);
   });
   $('#rewrite').addEventListener('click', () => {
     stopOperation();

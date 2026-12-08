@@ -1,4 +1,5 @@
 ---
+import ExamplesPanel from '../components/ExamplesPanel.astro';
 import LibraryPanel from '../components/LibraryPanel.astro';
 import ReadPanel from '../components/ReadPanel.astro';
 import SecurityPanel from '../components/SecurityPanel.astro';
@@ -31,6 +32,7 @@ import '../styles/global.css';
           Lire
         </button>
         <button type="button" class="tab" id="tab-write" data-panel="write" aria-selected="false">Écrire</button>
+        <button type="button" class="tab" id="tab-examples" data-panel="examples" aria-selected="false">Exemples</button>
         <button type="button" class="tab" id="tab-library" data-panel="library" aria-selected="false">Mes tags</button>
         <button type="button" class="tab" id="tab-security" data-panel="security" aria-selected="false">
           Sécurité
@@ -45,6 +47,7 @@ import '../styles/global.css';
       <fieldset id="controls">
         <ReadPanel />
         <WritePanel />
+        <ExamplesPanel />
         <LibraryPanel />
         <SecurityPanel />
       </fieldset>

@@ -2,13 +2,14 @@
 
 import type { RawRecord } from '../lib/ndef.ts';
 import { contentFromShare, SHARE_PARAMETERS } from '../lib/payloads.ts';
+import { initExamples } from './examples.ts';
 import { initInstall } from './install.ts';
 import { initLibrary } from './library.ts';
 import { nfcSupport, stopOperation } from './nfc.ts';
 import { initRead } from './read.ts';
 import { initSecurity } from './security.ts';
 import { $, setStatus } from './ui.ts';
-import { emptyTag, initWrite, loadContent, loadCopy, loadTemplate, refreshSigning } from './write.ts';
+import { emptyTag, initWrite, loadContent, loadContents, loadCopy, loadTemplate, refreshSigning } from './write.ts';
 
 const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tab')];
 
@@ -39,12 +40,33 @@ function rewrite(records: RawRecord[]): void {
   setStatus('Contenu prêt : écris-le sur le tag de destination.');
 }
 
-initRead(rewrite, emptyTag);
+/** Shows the filled form when the pressed button is about to be hidden. */
+function showFilledForm(): void {
+  showWriteTab();
+  window.scrollTo(0, 0);
+  $('#content-type').focus({ preventScroll: true });
+}
+
+initRead(rewrite, emptyTag, ({ contents, lossy }) => {
+  loadContents(contents);
+  showFilledForm();
+  setStatus(
+    lossy
+      ? 'Contenu chargé. Certains détails du tag ne sont pas repris : vérifie avant d’écrire.'
+      : 'Contenu chargé : modifie-le, puis écris le tag.',
+    lossy ? 'info' : 'success',
+  );
+});
 initWrite();
 initLibrary((template) => {
   loadTemplate(template);
   showWriteTab();
   setStatus(`Modèle « ${template.name} » chargé.`, 'success');
+});
+initExamples(({ title, content }) => {
+  loadContent(content);
+  showFilledForm();
+  setStatus(`Exemple « ${title} » chargé. Remplace les valeurs fictives.`, 'success');
 });
 initSecurity(() => void refreshSigning());
 initInstall();

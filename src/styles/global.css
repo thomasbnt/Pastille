@@ -622,6 +622,13 @@ summary {
   overflow-wrap: anywhere;
 }
 
+summary small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
 summary::before {
   --icon: var(--icon-chevron);
   rotate: -90deg;
@@ -671,8 +678,18 @@ details.box > :last-child {
   border-radius: 0.875rem;
 }
 
+/* Padding, not a margin on the last child: that child may be hidden. */
+.box details:not(.card details)[open] {
+  padding-block-end: 0.75rem;
+}
+
 .box details:not(.card details) > :last-child {
-  margin-block-end: 0.75rem;
+  margin-block-end: 0;
+}
+
+/* The content never sticks to the title that opens it. */
+.box details:not(.card details) > summary + * {
+  margin-block-start: 0.5rem;
 }
 
 .card {

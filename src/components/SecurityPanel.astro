@@ -3,33 +3,35 @@ import { PASSWORD_MIN_LENGTH } from '../lib/auth.ts';
 ---
 
 <div class="panel" id="panel-security" role="tabpanel" aria-labelledby="tab-security" hidden>
+  <p class="muted">Deux réglages facultatifs. Pastille fonctionne sans eux.</p>
+
   <section class="box" aria-labelledby="protection-title">
     <h2 id="protection-title">Protection de l’écriture</h2>
+    <p>Pastille vérifie que c’est bien toi avant d’écrire ou de vider un tag.</p>
     <p class="state" id="protection-state"></p>
-    <ul class="facts muted">
-      <li><strong>Une identification vaut 30 minutes</strong>, tant que la page reste ouverte.</li>
-      <li><strong>Écrire et copier</strong> : aucune autre confirmation, il suffit d’approcher le tag.</li>
-      <li><strong>Vider ou supprimer</strong> : identification ou glissement, jamais les deux.</li>
-      <li>Un seul moyen suffit, sans limite d’essais.</li>
-    </ul>
-    <p class="warning">
-      Cette protection s’applique dans Pastille seulement. Le tag lui-même ne reçoit pas de mot de passe : une autre
-      application NFC peut toujours y écrire.
-    </p>
+    <h3>Choisis un moyen, un seul suffit</h3>
 
     <details>
-      <summary>Mot de passe</summary>
+      <summary>
+        <span>Empreinte ou clé de sécurité<small>Passkey du téléphone, ou clé physique de type YubiKey</small></span>
+      </summary>
+      <ul class="list" id="passkeys"></ul>
+      <button type="button" class="secondary" id="passkey-add" data-icon="key">Ajouter</button>
+    </details>
+
+    <details>
+      <summary>
+        <span>Mot de passe<small>Au moins {PASSWORD_MIN_LENGTH} caractères</small></span>
+      </summary>
       <form id="password-form">
         <input type="text" name="username" autocomplete="username" value="Pastille" readonly hidden />
         <div class="field">
           <label for="new-password">Nouveau mot de passe</label>
-          <span class="muted" id="new-password-hint">Au moins {PASSWORD_MIN_LENGTH} caractères.</span>
           <input
             type="password"
             id="new-password"
             autocomplete="new-password"
             minlength={PASSWORD_MIN_LENGTH}
-            aria-describedby="new-password-hint"
             required
           />
         </div>
@@ -46,7 +48,9 @@ import { PASSWORD_MIN_LENGTH } from '../lib/auth.ts';
     </details>
 
     <details>
-      <summary>Code 2FA à 6 chiffres</summary>
+      <summary>
+        <span>Code à 6 chiffres<small>Donné par une application d’authentification (2FA)</small></span>
+      </summary>
       <button type="button" class="secondary" id="totp-generate">Créer une clé 2FA</button>
       <div id="totp-setup" hidden>
         <p><a id="totp-link">Ajouter dans mon application d’authentification</a></p>
@@ -67,46 +71,63 @@ import { PASSWORD_MIN_LENGTH } from '../lib/auth.ts';
       <button type="button" class="danger" id="totp-remove" hidden>Désactiver le code 2FA</button>
     </details>
 
-    <details>
-      <summary>Passkey ou clé de sécurité</summary>
-      <p>Empreinte du téléphone, ou clé physique de type YubiKey.</p>
-      <ul class="list" id="passkeys"></ul>
-      <button type="button" class="secondary" id="passkey-add" data-icon="key">Ajouter</button>
-    </details>
-
-    <p class="muted">
-      Tout perdu ? Effacer les données du site dans Chrome retire la protection, mais aussi l’inventaire, les modèles et
-      la clé de signature.
+    <p class="warning">
+      La protection s’applique dans Pastille seulement. Le tag ne reçoit pas de mot de passe : une autre application NFC
+      peut toujours y écrire.
     </p>
+
+    <details>
+      <summary>Comment ça marche</summary>
+      <ul class="facts muted">
+        <li><strong>Une identification vaut 30 minutes</strong>, tant que la page reste ouverte.</li>
+        <li><strong>Écrire et copier</strong> : aucune autre confirmation, il suffit d’approcher le tag.</li>
+        <li><strong>Vider ou supprimer</strong> : identification ou glissement, jamais les deux.</li>
+        <li>Le nombre d’essais n’est pas limité.</li>
+        <li>
+          <strong>Tout perdu ?</strong> Effacer les données du site dans Chrome retire la protection, mais aussi
+          l’inventaire, les modèles et la clé de signature.
+        </li>
+      </ul>
+    </details>
   </section>
 
   <section class="box" aria-labelledby="signature-title">
     <h2 id="signature-title">Signature</h2>
-    <p class="muted">
-      La signature prouve que le contenu d’un tag vient de ta clé et n’a pas changé. Elle est liée au numéro de série du
-      tag et occupe environ 90 octets.
+    <p>
+      Un cachet ajouté sur le tag. À la lecture, Pastille indique si le contenu vient de ta clé et n’a pas changé.
     </p>
+    <p class="muted">Le tag reste lisible par tout le monde. La signature occupe environ 90 octets.</p>
     <button type="button" class="secondary" id="key-create" data-icon="key" hidden>Créer ma clé de signature</button>
     <div id="key-details" hidden>
-      <p>Ma clé : <code id="key-id"></code></p>
-      <label for="key-public">Clé publique, à donner à qui doit vérifier tes tags</label>
-      <textarea id="key-public" rows="3" readonly></textarea>
-      <div class="actions">
-        <button type="button" class="danger" id="key-delete">Supprimer</button>
-        <button type="button" class="secondary" id="key-copy" data-icon="copy">Copier la clé publique</button>
-      </div>
+      <p class="signature" data-status="valid">
+        <span>Clé prête. L’option « Signer le contenu » est disponible dans « Écrire ».</span>
+      </p>
+      <details>
+        <summary>
+          <span>Partager ma clé<small>Pour qu’un autre téléphone vérifie tes tags</small></span>
+        </summary>
+        <p class="muted">Identifiant : <code id="key-id"></code></p>
+        <label for="key-public">Clé publique</label>
+        <textarea id="key-public" rows="3" readonly></textarea>
+        <div class="actions">
+          <button type="button" class="danger" id="key-delete">Supprimer</button>
+          <button type="button" class="secondary" id="key-copy" data-icon="copy">Copier la clé publique</button>
+        </div>
+      </details>
     </div>
 
     <details>
-      <summary>Clés de confiance</summary>
+      <summary>
+        <span>Clés de confiance<small>Pour vérifier les tags signés par quelqu’un d’autre</small></span>
+      </summary>
       <ul class="list" id="trusted"></ul>
       <form id="trust-form">
         <div class="field">
-          <label for="trust-name">Nom</label>
+          <label for="trust-name">Nom de la personne</label>
           <input type="text" id="trust-name" autocomplete="off" required />
         </div>
         <div class="field">
-          <label for="trust-key">Clé publique</label>
+          <label for="trust-key">Sa clé publique</label>
           <textarea id="trust-key" rows="3" autocapitalize="none" spellcheck="false" required></textarea>
         </div>
         <button type="submit" class="secondary">Faire confiance à cette clé</button>

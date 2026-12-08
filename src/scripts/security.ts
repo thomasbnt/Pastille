@@ -52,8 +52,8 @@ function renderProtection(): void {
   const state = $('#protection-state');
   state.dataset.active = String(active);
   state.textContent = active
-    ? `Active : ${methods.join(', ')}.`
-    : 'Inactive : ajoute au moins un moyen d’identification.';
+    ? `Protection active : ${methods.join(', ')}.`
+    : 'Aucune protection pour le moment.';
 
   $('#password-remove').hidden = !settings.password;
   $('#totp-remove').hidden = !settings.totp;

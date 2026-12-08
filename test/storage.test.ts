@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createLibrary, HISTORY_LIMIT, type KeyValueStore } from '../src/lib/storage.ts';
+import { exportPublicKey, generateSigningKey, parsePublicKey } from '../src/lib/signature.ts';
+import { backupKeys, createLibrary, HISTORY_LIMIT, type KeyValueStore } from '../src/lib/storage.ts';
 
 function memoryStore(initial: Record<string, string> = {}): KeyValueStore & { data: Map<string, string> } {
   const data = new Map(Object.entries(initial));
@@ -122,7 +123,21 @@ test('a trusted key can be added, renamed and removed', () => {
     library.trustedKeys().map((key) => key.name),
     ['Sacha'],
   );
-  assert.ok(!library.exportData().includes('Sacha'));
+  assert.ok(library.exportData().includes('Sacha'));
   library.untrustKey('a');
   assert.deepEqual(library.trustedKeys(), []);
+});
+
+test('trusted keys of a backup are checked and their identifier computed again', async () => {
+  const { publicKey } = await generateSigningKey();
+  const key = (await parsePublicKey(exportPublicKey(publicKey)))!;
+  const source = createLibrary(memoryStore());
+  source.trustKey({ ...key, id: 'faux', name: 'Camille' });
+  source.trustKey({ id: 'b', name: 'Cassée', publicKey: '???' });
+  assert.deepEqual(await backupKeys(source.exportData()), [{ ...key, name: 'Camille' }]);
+  assert.deepEqual(await backupKeys('non'), []);
+
+  const target = createLibrary(memoryStore());
+  target.importData(source.exportData());
+  assert.deepEqual(target.trustedKeys(), []);
 });

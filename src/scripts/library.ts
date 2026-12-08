@@ -1,7 +1,9 @@
 // "Mes tags" panel: inventory, history and templates.
 
 import { CONTENT_TYPES } from '../lib/payloads.ts';
-import type { HistoryEntry, InventoryEntry, Template } from '../lib/storage.ts';
+import { backupKeys, type HistoryEntry, type InventoryEntry, type Template } from '../lib/storage.ts';
+import { guard } from './auth.ts';
+import { refreshTrusted } from './security.ts';
 import { $, button, confirmAction, el, library, renderRecords, setStatus } from './ui.ts';
 
 let useTemplate: (template: Template) => void = () => {};
@@ -95,18 +97,27 @@ async function importBackup(input: HTMLInputElement): Promise<void> {
   const file = input.files?.[0];
   input.value = '';
   if (!file) return;
+  const text = await file.text().catch(() => '');
+  const known = new Set(library.trustedKeys().map((key) => key.id));
+  const keys = (await backupKeys(text)).filter((key) => !known.has(key.id));
+  const trust = keys.length
+    ? `\nClés de confiance ajoutées : ${keys.map((key) => `${key.name} (${key.id})`).join(', ')}.`
+    : '';
   const confirmed = await confirmAction(
     'Importer cette sauvegarde ?',
-    `« ${file.name} » : les tags de même numéro et les modèles de même nom seront remplacés.`,
+    `« ${file.name} » : les tags de même numéro et les modèles de même nom seront remplacés.${trust}`,
     'Glisser pour importer',
     'primary',
   );
   if (!confirmed) return;
-  const result = library.importData(await file.text().catch(() => ''));
+  if (keys.length && !(await guard('Ajouter des clés de confiance.'))) return;
+  const result = library.importData(text);
+  const trusted = typeof result === 'object' ? keys.filter((key) => library.trustKey(key)).length : 0;
   refreshLibrary();
+  await refreshTrusted();
   if (result === 'invalid') setStatus('Ce fichier n’est pas une sauvegarde Pastille.', 'error');
   else if (result === 'storage') setStatus('Impossible d’enregistrer sur cet appareil.', 'error');
-  else setStatus(`Importé : ${result.tags} tag(s), ${result.templates} modèle(s).`, 'success');
+  else setStatus(`Importé : ${result.tags} tag(s), ${result.templates} modèle(s), ${trusted} clé(s).`, 'success');
 }
 
 export function initLibrary(onUseTemplate: (template: Template) => void): void {

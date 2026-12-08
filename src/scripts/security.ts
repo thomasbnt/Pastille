@@ -78,6 +78,8 @@ function renderProtection(): void {
   );
 }
 
+export const refreshTrusted = () => renderSignature();
+
 async function renderSignature(): Promise<void> {
   const key = await loadSigningKey();
   $('#key-create').hidden = Boolean(key);

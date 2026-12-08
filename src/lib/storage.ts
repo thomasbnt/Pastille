@@ -2,7 +2,7 @@
 
 import type { Description } from './ndef.ts';
 import { CONTENT_TYPES, isContentType, type Content, type Values } from './payloads.ts';
-import type { TrustedKey } from './signature.ts';
+import { exportPublicKey, fromBase64Url, parsePublicKey, type TrustedKey } from './signature.ts';
 
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -69,6 +69,32 @@ const isTrustedKey = (input: unknown): input is TrustedKey =>
   typeof input.name === 'string' &&
   typeof input.publicKey === 'string';
 
+/**
+ * Trusted keys of a backup. Trusting a key is a security choice, so they are not part of
+ * importData(): the caller asks first. Identifiers are computed again from each key.
+ */
+export async function backupKeys(text: string): Promise<TrustedKey[]> {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  if (!isObject(data) || data.app !== 'effleure' || !Array.isArray(data.trusted)) return [];
+  const keys = new Map<string, TrustedKey>();
+  for (const item of data.trusted.filter(isTrustedKey)) {
+    const name = item.name.trim();
+    let parsed: Awaited<ReturnType<typeof parsePublicKey>> = null;
+    try {
+      parsed = await parsePublicKey(exportPublicKey(fromBase64Url(item.publicKey)));
+    } catch {
+      // Not a key: ignored.
+    }
+    if (parsed && name) keys.set(parsed.id, { ...parsed, name });
+  }
+  return [...keys.values()];
+}
+
 export function createLibrary(store: KeyValueStore) {
   /** Missing or corrupted data is treated as empty. */
   function load<T>(key: string, isValid: (input: unknown) => input is T): T[] {
@@ -93,7 +119,7 @@ export function createLibrary(store: KeyValueStore) {
   const inventory = () => load(KEYS.inventory, isInventoryEntry);
   const history = () => load(KEYS.history, isHistoryEntry);
   const templates = () => load(KEYS.templates, isTemplate);
-  /** Public keys of other signers. They are not part of the backup. */
+  /** Public keys of other signers. */
   const trustedKeys = () => load(KEYS.trusted, isTrustedKey);
 
   /** The history is recorded unless it was explicitly turned off. */
@@ -120,9 +146,10 @@ export function createLibrary(store: KeyValueStore) {
       }
     },
 
-    /** Backup of the inventory and templates. The history is left out. */
+    /** Backup of the inventory, templates and trusted keys. The history is left out. */
     exportData(): string {
-      return JSON.stringify({ app: 'effleure', version: 1, inventory: inventory(), templates: templates() }, null, 2);
+      const data = { inventory: inventory(), templates: templates(), trusted: trustedKeys() };
+      return JSON.stringify({ app: 'effleure', version: 1, ...data }, null, 2);
     },
 
     /** Merges a backup: an imported tag or template replaces the one with the same serial number or name. */

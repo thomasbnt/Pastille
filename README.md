@@ -11,6 +11,7 @@
 </p>
 
 <p>
+  <a href="https://github.com/thomasbnt/Pastille/actions/workflows/ci.yml"><img src="https://github.com/thomasbnt/Pastille/actions/workflows/ci.yml/badge.svg" alt="État de la CI"></a>
   <img src="https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white" alt="Astro 7">
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6">
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A5%2022.23.4-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js 22.23.4 ou plus récent">
@@ -24,27 +25,31 @@
 <br clear="left">
 
 <p>
-  <a href="#prérequis">Prérequis</a> ·
-  <a href="#démarrage">Démarrage</a> ·
+  <a href="#utiliser">Utiliser</a> ·
   <a href="#fonctions">Fonctions</a> ·
-  <a href="#tester-sur-le-téléphone">Tester sur le téléphone</a> ·
+  <a href="#limites">Limites</a> ·
   <a href="#sécurité">Sécurité</a> ·
+  <a href="#développer">Développer</a> ·
   <a href="#mise-en-production">Mise en production</a>
+</p>
+
+<p align="center">
+  <img src="docs/lire.png" alt="Onglet Lire, avec le bouton pour scanner un tag" width="250">
+  <img src="docs/exemples.png" alt="Onglet Exemples, avec l'exemple de Wi-Fi invité ouvert" width="250">
+  <img src="docs/securite.png" alt="Onglet Sécurité, avec les trois moyens d'identification" width="250">
 </p>
 
 > [!IMPORTANT]
 > La lecture et l'écriture NFC fonctionnent uniquement avec **Chrome sur Android**. Sur ordinateur et sur iPhone, l'application s'affiche mais ses commandes sont désactivées.
 
-## Prérequis
+## Utiliser
 
-### Pour développer
+1. Ouvrir [pastille.thomasbnt.dev](https://pastille.thomasbnt.dev/) dans Chrome sur Android, puis toucher « Installer » (facultatif).
+2. Dans **Exemples**, choisir ce que le tag doit faire. Ou remplir directement **Écrire**.
+3. Toucher « Écrire sur le tag », puis approcher le tag du dos du téléphone.
+4. Fermer Pastille et approcher à nouveau le tag pour essayer le résultat.
 
-| Outil | Version | Remarque |
-| --- | --- | --- |
-| [Node.js](https://nodejs.org/) | 22.23.4 ou plus récent | Exécute aussi les tests TypeScript |
-| [pnpm](https://pnpm.io/) | 9 | Gestionnaire de paquets du projet |
-
-### Pour utiliser le NFC
+Il faut :
 
 | Élément | Détail |
 | --- | --- |
@@ -54,23 +59,6 @@
 | Adresse | HTTPS ou `http://localhost` |
 
 Aucune clé n'est nécessaire : un tag non verrouillé peut être lu et réécrit par n'importe quel téléphone. La signature et la protection de Pastille sont facultatives.
-
-## Démarrage
-
-```sh
-pnpm install
-pnpm dev
-```
-
-L'application répond sur `http://localhost:4330`.
-
-| Commande | Rôle |
-| --- | --- |
-| `pnpm dev` | Serveur de développement, accessible sur le réseau local |
-| `pnpm build` | Site statique dans `dist/` |
-| `pnpm preview` | Sert `dist/`, avec le mode hors ligne |
-| `pnpm test` | Tests unitaires |
-| `pnpm check` | Vérification des types |
 
 ## Fonctions
 
@@ -86,7 +74,7 @@ L'application répond sur `http://localhost:4330`.
 
 **Thème** : apparence automatique, claire ou sombre, et quatre couleurs, depuis le bouton en haut de l'écran. Le choix reste sur le téléphone, hors sauvegarde.
 
-**En tant qu'application** : installable, utilisable hors ligne et proposée dans le menu « Partager » d'Android (version construite et installée, en HTTPS).
+**En tant qu'application** : installable, utilisable hors ligne (la copie en cache prend le relais après 3 secondes sur un réseau lent) et proposée dans le menu « Partager » d'Android (version construite et installée, en HTTPS).
 
 ### Texte et affichage au scan
 
@@ -99,31 +87,16 @@ Le texte suit le `#` : le navigateur ne l'envoie pas au serveur. Toute personne 
 
 Écrire ne demande aucune confirmation : il suffit d'approcher le tag, ou d'appuyer sur « Arrêter ». Vider ou supprimer se confirme en glissant. Pastille ne verrouille jamais un tag.
 
-## Tester sur le téléphone
+## Limites
 
-Web NFC exige un contexte sécurisé : `http://localhost` convient, `http://192.168.x.x` non.
-
-### Par USB (recommandé)
-
-1. Sur le téléphone, activer les options pour les développeurs puis le débogage USB.
-2. Brancher le téléphone et lancer `pnpm dev`.
-3. Dans Chrome sur l'ordinateur, ouvrir `chrome://inspect/#devices`.
-4. Dans **Port forwarding**, ajouter `4330` vers `localhost:4330` et cocher l'activation.
-5. Accepter la demande de débogage sur le téléphone, puis y ouvrir `http://localhost:4330`.
-
-<details>
-<summary><strong>Sous WSL2</strong></summary>
-
-Utiliser le Chrome de Windows. En mode réseau `mirrored`, ouvrir l'application sur le PC avec `http://127.0.0.1:4330` : l'adresse IP du PC expire, et `localhost` peut expirer aussi. Si le port forwarding vers `localhost:4330` ne charge pas, viser `127.0.0.1:4330`.
-
-</details>
-
-<details>
-<summary><strong>Sans câble</strong></summary>
-
-Sur le téléphone, ouvrir `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, ajouter `http://IP-DU-PC:4330`, activer, puis relancer Chrome. Désactiver ce réglage après les tests. Sous WSL2, le réseau doit en plus être configuré pour rendre le port accessible (mode réseau `mirrored` ou redirection de port).
-
-</details>
+- Le Wi-Fi et le Bluetooth dépendent de la version d'Android et du fabricant. Ils s'activent en approchant le tag quand l'application est fermée.
+- Le mot de passe Wi-Fi est écrit en clair sur le tag.
+- Pas de WPA3 : le [lecteur NFC d'Android](https://android.googlesource.com/platform/packages/modules/Nfc/+/refs/heads/main/NfcNci/src/com/android/nfc/NfcWifiProtectedSetup.java) ne connaît que les réseaux ouverts, WPA et WPA2. Un réseau mixte WPA2/WPA3 reste à essayer avec le choix WPA2.
+- La copie porte sur le contenu NDEF, pas sur le numéro de série : un badge ne peut pas être cloné.
+- La taille affichée avant écriture est une estimation.
+- « Modifier le contenu » n'est pas proposé pour un contenu sans équivalent dans le formulaire (image, donnée binaire, smart poster) : il reste copiable.
+- Les mots de passe de puce (NTAG) restent hors de portée du navigateur.
+- Toutes les données restent dans le navigateur du téléphone. Effacer les données du site les supprime.
 
 ## Sécurité
 
@@ -159,27 +132,67 @@ Pour vérifier un tag sur un autre téléphone, y ajouter la clé publique aux c
 
 Une signature ne prouve pas que le contenu est le plus récent (un ancien contenu signé peut être réécrit sur le même tag), et certains tags spéciaux permettent de choisir leur numéro de série. Effacer les données du site détruit la clé privée.
 
-## Limites
+## Développer
 
-- Le Wi-Fi et le Bluetooth dépendent de la version d'Android et du fabricant. Ils s'activent en approchant le tag quand l'application est fermée.
-- Le mot de passe Wi-Fi est écrit en clair sur le tag.
-- Pas de WPA3 : le [lecteur NFC d'Android](https://android.googlesource.com/platform/packages/modules/Nfc/+/refs/heads/main/NfcNci/src/com/android/nfc/NfcWifiProtectedSetup.java) ne connaît que les réseaux ouverts, WPA et WPA2. Un réseau mixte WPA2/WPA3 reste à essayer avec le choix WPA2.
-- La copie porte sur le contenu NDEF, pas sur le numéro de série : un badge ne peut pas être cloné.
-- La taille affichée avant écriture est une estimation.
-- « Modifier le contenu » n'est pas proposé pour un contenu sans équivalent dans le formulaire (image, donnée binaire, smart poster) : il reste copiable.
-- Les mots de passe de puce (NTAG) restent hors de portée du navigateur.
-- Toutes les données restent dans le navigateur du téléphone. Effacer les données du site les supprime.
+| Outil | Version | Remarque |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org/) | 22.23.4 ou plus récent | Exécute aussi les tests TypeScript |
+| [pnpm](https://pnpm.io/) | 9 | Gestionnaire de paquets du projet |
 
-## Structure
+```sh
+pnpm install
+pnpm dev
+```
+
+L'application répond sur `http://localhost:4330`.
+
+| Commande | Rôle |
+| --- | --- |
+| `pnpm dev` | Serveur de développement, accessible sur le réseau local |
+| `pnpm build` | Site statique dans `dist/` |
+| `pnpm preview` | Sert `dist/`, avec le mode hors ligne |
+| `pnpm test` | Tests unitaires |
+| `pnpm check` | Vérification des types |
+
+La [CI](.github/workflows/ci.yml) lance les tests, la vérification des types et la construction à chaque push sur `main` et pour chaque pull request.
+
+### Tester sur le téléphone
+
+Web NFC exige un contexte sécurisé : `http://localhost` convient, `http://192.168.x.x` non.
+
+#### Par USB (recommandé)
+
+1. Sur le téléphone, activer les options pour les développeurs puis le débogage USB.
+2. Brancher le téléphone et lancer `pnpm dev`.
+3. Dans Chrome sur l'ordinateur, ouvrir `chrome://inspect/#devices`.
+4. Dans **Port forwarding**, ajouter `4330` vers `localhost:4330` et cocher l'activation.
+5. Accepter la demande de débogage sur le téléphone, puis y ouvrir `http://localhost:4330`.
+
+<details>
+<summary><strong>Sous WSL2</strong></summary>
+
+Utiliser le Chrome de Windows. En mode réseau `mirrored`, ouvrir l'application sur le PC avec `http://127.0.0.1:4330` : l'adresse IP du PC expire, et `localhost` peut expirer aussi. Si le port forwarding vers `localhost:4330` ne charge pas, viser `127.0.0.1:4330`.
+
+</details>
+
+<details>
+<summary><strong>Sans câble</strong></summary>
+
+Sur le téléphone, ouvrir `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, ajouter `http://IP-DU-PC:4330`, activer, puis relancer Chrome. Désactiver ce réglage après les tests. Sous WSL2, le réseau doit en plus être configuré pour rendre le port accessible (mode réseau `mirrored` ou redirection de port).
+
+</details>
+
+### Structure
 
 ```text
 src/
   components/   un composant Astro par onglet
   lib/          logique sans navigateur (NDEF, contenus, stockage, signature)
-  pages/        la page unique
+  pages/        l'application et la page « Texte à afficher »
   scripts/      NFC et interface
   styles/       feuilles de style et icônes
-public/         manifeste, service worker, logo, en-têtes de sécurité
+public/         manifeste, service worker, thème, logo, en-têtes de sécurité
+docs/           captures du README
 test/           tests unitaires
 ```
 

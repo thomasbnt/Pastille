@@ -684,6 +684,9 @@ summary {
   list-style: none;
   font-weight: 600;
   cursor: pointer;
+  /* A title to press, not text to select. */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   overflow-wrap: anywhere;
 }
 

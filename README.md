@@ -84,6 +84,8 @@ L'application répond sur `http://localhost:4330`.
 
 **Contenus pris en charge** : texte, texte à afficher, lien, appel, e-mail, SMS, position, Wi-Fi, Bluetooth, contact, application Android et type MIME libre.
 
+**Thème** : apparence automatique, claire ou sombre, et quatre couleurs, depuis le bouton en haut de l'écran. Le choix reste sur le téléphone, hors sauvegarde.
+
 **En tant qu'application** : installable, utilisable hors ligne et proposée dans le menu « Partager » d'Android (version construite et installée, en HTTPS).
 
 ### Texte et affichage au scan

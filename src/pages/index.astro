@@ -16,16 +16,20 @@ import '../styles/global.css';
     <title>Pastille : lire et écrire des tags NFC</title>
     <meta name="description" content="Lire, écrire et gérer des tags NFC depuis Chrome sur Android." />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f2f2f8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f0f13" media="(prefers-color-scheme: dark)" />
+    <!-- Updated by theme.js with the chosen colour. -->
+    <meta name="theme-color" content="#4338ca" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script is:inline src="/theme.js"></script>
   </head>
   <body>
     <header>
       <div class="topbar">
         <h1 class="brand"><img src="/icon.svg" alt="" width="40" height="40" /> Pastille</h1>
-        <button type="button" class="secondary" id="install" data-icon="download" hidden>Installer</button>
+        <div class="inline">
+          <button type="button" class="secondary" id="install" data-icon="download" hidden>Installer</button>
+          <button type="button" class="secondary" id="theme-open" data-icon="theme" aria-label="Thème"></button>
+        </div>
       </div>
       <div class="tabs" focusgroup="tablist nomemory" aria-label="Sections">
         <button type="button" class="tab" id="tab-read" data-panel="read" aria-selected="true" focusgroupstart>
@@ -65,6 +69,28 @@ import '../styles/global.css';
       <div id="confirm-slot"></div>
       <form method="dialog" class="actions">
         <button class="tertiary" id="confirm-cancel" autofocus>Annuler</button>
+      </form>
+    </dialog>
+
+    <dialog id="theme-dialog" aria-labelledby="theme-title">
+      <h1 id="theme-title">Thème</h1>
+      <form id="theme-form">
+        <fieldset>
+          <legend>Apparence</legend>
+          <label class="choice"><input type="radio" name="mode" value="auto" /> Automatique</label>
+          <label class="choice"><input type="radio" name="mode" value="light" /> Clair</label>
+          <label class="choice"><input type="radio" name="mode" value="dark" /> Sombre</label>
+        </fieldset>
+        <fieldset>
+          <legend>Couleur</legend>
+          <label class="choice"><input type="radio" name="accent" value="indigo" /> Indigo</label>
+          <label class="choice"><input type="radio" name="accent" value="violet" /> Violet</label>
+          <label class="choice"><input type="radio" name="accent" value="teal" /> Sarcelle</label>
+          <label class="choice"><input type="radio" name="accent" value="orange" /> Orange</label>
+        </fieldset>
+      </form>
+      <form method="dialog" class="actions">
+        <button class="primary">Fermer</button>
       </form>
     </dialog>
 

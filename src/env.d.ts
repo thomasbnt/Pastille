@@ -7,3 +7,8 @@ declare namespace astroHTML.JSX {
     focusgroupstart?: boolean;
   }
 }
+
+interface Window {
+  /** Defined by public/theme.js. */
+  applyTheme(theme: { mode?: string; accent?: string }): void;
+}

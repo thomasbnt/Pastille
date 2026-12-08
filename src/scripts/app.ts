@@ -8,6 +8,7 @@ import { initLibrary } from './library.ts';
 import { nfcSupport, stopOperation } from './nfc.ts';
 import { initRead } from './read.ts';
 import { initSecurity } from './security.ts';
+import { initTheme } from './theme.ts';
 import { $, setStatus } from './ui.ts';
 import { emptyTag, initWrite, loadContent, loadContents, loadCopy, loadTemplate, refreshSigning } from './write.ts';
 
@@ -70,6 +71,7 @@ initExamples(({ title, content }) => {
 });
 initSecurity(() => void refreshSigning());
 initInstall();
+initTheme();
 
 // Content received through "Share" from another app.
 const parameters = new URLSearchParams(location.search);

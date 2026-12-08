@@ -356,6 +356,9 @@ export function initWrite(): void {
     check(event.target, false);
   });
   form().addEventListener('focusout', (event) => {
+    // An error appearing now would move the button being pressed, and the press would be lost.
+    // The buttons of the form check the content themselves.
+    if (event.relatedTarget instanceof HTMLButtonElement) return;
     if (event.target && edited.has(event.target)) check(event.target, true);
   });
 

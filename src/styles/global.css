@@ -165,6 +165,42 @@ a {
   --icon: var(--icon-shield);
 }
 
+/* Tab change: the panels slide side by side, without making the page scroll sideways. */
+main {
+  overflow-x: clip;
+}
+
+#controls {
+  position: relative;
+}
+
+.panel.aside {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.tab {
+  position: relative;
+}
+
+.tab-pill {
+  position: absolute;
+  border-radius: 1rem;
+  background: var(--accent-soft);
+}
+
+/* In forced colors the selected tab keeps its own highlight instead. */
+@media (forced-colors: none) {
+  .tabs.moving .tab[aria-selected='true'] {
+    background: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tab-pill {
+    display: none;
+  }
+}
 
 .tab[aria-selected='true'] {
   background: var(--accent-soft);

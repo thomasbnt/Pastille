@@ -9,24 +9,81 @@ import { nfcSupport, stopOperation } from './nfc.ts';
 import { initRead } from './read.ts';
 import { initSecurity } from './security.ts';
 import { initTheme } from './theme.ts';
-import { $, setStatus } from './ui.ts';
+import { $, el, setStatus } from './ui.ts';
 import { emptyTag, initWrite, loadContent, loadContents, loadCopy, loadTemplate, refreshSigning } from './write.ts';
 
 const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tab')];
 
-function selectTab(selected: HTMLButtonElement): void {
+let current = tabs[0]!;
+let sliding: Animation[] = [];
+
+/** Highlight travelling along the navigation while the panels slide. */
+const pill = el('span', { class: 'tab-pill', 'aria-hidden': 'true' });
+const nav = $('.tabs');
+
+const panelOf = (tab: HTMLButtonElement) => $(`#panel-${tab.dataset.panel}`);
+
+/** Ends any slide: only the panel of the selected tab remains. */
+function settle(): void {
+  for (const animation of sliding) animation.cancel();
+  sliding = [];
+  pill.remove();
+  nav.classList.remove('moving');
   for (const tab of tabs) {
-    const active = tab === selected;
-    tab.setAttribute('aria-selected', String(active));
-    tab.toggleAttribute('focusgroupstart', active);
-    $(`#panel-${tab.dataset.panel}`).hidden = !active;
+    const panel = panelOf(tab);
+    panel.hidden = tab !== current;
+    panel.inert = false;
+    panel.classList.remove('aside');
   }
 }
 
+/** Slides the panels as one strip, going past every panel between the two tabs. */
+function slide(from: number, to: number): void {
+  const first = Math.min(from, to);
+  const options = { duration: 220 + 80 * Math.abs(to - from), easing: 'cubic-bezier(0.3, 0, 0.2, 1)' };
+  sliding = tabs.slice(first, Math.max(from, to) + 1).map((tab, offset) => {
+    const index = first + offset;
+    const panel = panelOf(tab);
+    panel.hidden = false;
+    // Only the destination takes room in the page and can be used.
+    panel.inert = index !== to;
+    panel.classList.toggle('aside', index !== to);
+    const at = (position: number) => `calc(${index - position} * (100% + 2rem)) 0`;
+    return panel.animate({ translate: [at(from), at(to)] }, options);
+  });
+  const place = (tab: HTMLButtonElement) => ({ left: `${tab.offsetLeft}px`, width: `${tab.offsetWidth}px` });
+  const target = tabs[to]!;
+  pill.style.top = `${target.offsetTop}px`;
+  pill.style.height = `${target.offsetHeight}px`;
+  nav.prepend(pill);
+  nav.classList.add('moving');
+  // Same timing as the panels: the highlight is over a tab when its panel goes by.
+  sliding.push(pill.animate([place(tabs[from]!), place(target)], { ...options, fill: 'forwards' }));
+  // A slide replaced by another one is cancelled: nothing to do then.
+  sliding[to - first]!.finished.then(settle, () => {});
+}
+
+/**
+ * Animates a change made on the tabs. A change made by the app stays immediate: the code that
+ * follows focuses or scrolls inside the new panel.
+ */
+function selectTab(selected: HTMLButtonElement, animate = false): void {
+  // A click also focuses the tab: the second call has nothing to do.
+  if (selected === current) return;
+  const from = tabs.indexOf(current);
+  current = selected;
+  for (const tab of tabs) {
+    tab.setAttribute('aria-selected', String(tab === selected));
+    tab.toggleAttribute('focusgroupstart', tab === selected);
+  }
+  settle();
+  if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) slide(from, tabs.indexOf(selected));
+}
+
 for (const tab of tabs) {
-  tab.addEventListener('click', () => selectTab(tab));
+  tab.addEventListener('click', () => selectTab(tab, true));
   // Selection follows keyboard focus.
-  tab.addEventListener('focus', () => selectTab(tab));
+  tab.addEventListener('focus', () => selectTab(tab, true));
 }
 
 if (!Object.hasOwn(HTMLElement.prototype, 'focusGroup')) {

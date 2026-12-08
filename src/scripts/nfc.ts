@@ -8,21 +8,23 @@ export interface Reading {
   records: RawRecord[];
 }
 
-export function nfcSupport(): { available: boolean; reason: string } {
-  if (window.isSecureContext && 'NDEFReader' in window) return { available: true, reason: '' };
+export function nfcSupport(): { available: boolean; title: string; reason: string } {
+  if (window.isSecureContext && 'NDEFReader' in window) return { available: true, title: '', reason: '' };
 
   // The user agent only picks the wording: availability relies on feature detection.
   if (!/Android/i.test(navigator.userAgent)) {
     return {
       available: false,
-      reason: 'Le NFC ne fonctionne pas sur ordinateur ni sur iPhone. Ouvre l’app dans Chrome sur un téléphone Android.',
+      title: 'Pas de NFC sur cet appareil',
+      reason: 'Sur ordinateur et iPhone, tu peux seulement parcourir l’app. Pour lire et écrire, ouvre-la dans Chrome sur Android.',
     };
   }
   return {
     available: false,
+    title: window.isSecureContext ? 'Navigateur non compatible' : 'Adresse non sécurisée',
     reason: window.isSecureContext
-      ? 'Le NFC ne fonctionne pas dans ce navigateur : ouvre l’app dans Chrome.'
-      : 'Le NFC exige HTTPS ou http://localhost. Cette adresse n’est pas considérée comme sûre.',
+      ? 'Le NFC ne fonctionne pas ici : ouvre l’app dans Chrome.'
+      : 'Le NFC exige HTTPS ou http://localhost.',
   };
 }
 

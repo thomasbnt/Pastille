@@ -148,7 +148,7 @@ $('#stop').addEventListener('click', stopOperation);
 const support = nfcSupport();
 if (!support.available) {
   const banner = $('#support');
-  banner.textContent = support.reason;
+  banner.replaceChildren(el('span', {}, el('strong', {}, support.title), support.reason));
   banner.hidden = false;
   $<HTMLFieldSetElement>('#controls').disabled = true;
 }

@@ -398,14 +398,16 @@ const escapeVcard = (input: string) => input.replace(/[\\;,]/g, '\\$&').replace(
 export function encodeVcard(values: Values): string {
   const name = escapeVcard(value(values, 'name').trim());
   const lines = ['BEGIN:VCARD', 'VERSION:3.0', `N:;${name};;;`, `FN:${name}`];
+  // A contact page can be opened by any link: a line break must not slip in another property.
+  const single = (name: string) => value(values, name).replace(/[\u0000-\u001f\u007f]/g, '').trim();
   const org = value(values, 'org').trim();
-  const phone = value(values, 'phone').trim();
-  const email = value(values, 'email').trim();
-  const url = value(values, 'url').trim();
+  const phone = single('phone');
+  const email = single('email');
+  const url = single('url') && normalizeUrl(single('url'));
   if (org) lines.push(`ORG:${escapeVcard(org)}`);
   if (phone) lines.push(`TEL;TYPE=CELL:${normalizePhone(phone)}`);
   if (email) lines.push(`EMAIL:${email}`);
-  if (url) lines.push(`URL:${normalizeUrl(url)}`);
+  if (/^https?:\/\//i.test(url)) lines.push(`URL:${url}`);
   lines.push('END:VCARD');
   return `${lines.join('\r\n')}\r\n`;
 }

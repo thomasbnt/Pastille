@@ -67,6 +67,14 @@ test('an event needs a real date and an end after its start', () => {
   assert.deepEqual(errors({ end: '2026-12-10T16:00' }), {});
 });
 
+test('a contact opened from any link cannot slip in another vCard property', () => {
+  const vcard = encodeVcard({ name: 'A', email: 'a@b.fr\r\nTEL:0899', phone: '06\n12', url: 'javascript:alert(1)' });
+  assert.equal(vcard.match(/^TEL/gm)?.length, 1);
+  assert.match(vcard, /^EMAIL:a@b.frTEL:0899\r$/m);
+  assert.match(vcard, /^TEL;TYPE=CELL:0612\r$/m);
+  assert.ok(!vcard.includes('URL:'));
+});
+
 test('a host with a port is not mistaken for a scheme', () => {
   assert.equal(normalizeUrl('exemple.fr:8080/page'), 'https://exemple.fr:8080/page');
   assert.equal(normalizeUrl('spotify:track:1'), 'spotify:track:1');

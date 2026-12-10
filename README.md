@@ -111,7 +111,7 @@ Le texte ou l'action suit le `#` : le navigateur ne l'envoie pas au serveur. Tou
 - La taille affichée avant écriture est une estimation.
 - « Modifier le contenu » n'est pas proposé pour un contenu sans équivalent dans le formulaire (image, donnée binaire, smart poster) : il reste copiable.
 - Les mots de passe de puce (NTAG) restent hors de portée du navigateur.
-- Toutes les données restent dans le navigateur du téléphone. Effacer les données du site les supprime.
+- Toutes les données restent dans le navigateur du téléphone : aucun compte, aucun cookie, aucune mesure d'audience, rien côté serveur. Effacer les données du site les supprime.
 
 ## Sécurité
 

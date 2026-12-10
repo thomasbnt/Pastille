@@ -32,6 +32,10 @@
   --icon: var(--icon-theme);
 }
 
+[data-icon='shield-check'] {
+  --icon: var(--icon-shield-check);
+}
+
 [data-icon='scan'] {
   --icon: var(--icon-scan);
 }

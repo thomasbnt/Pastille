@@ -1478,3 +1478,12 @@ dialog::backdrop {
 .text-page a.button + a.button {
   margin-block-start: 0.75rem;
 }
+
+/* Privacy note at the end of the security tab. */
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-block: 1.5rem 0;
+  padding-inline: 0.25rem;
+}

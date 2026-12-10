@@ -3,7 +3,7 @@
 import { decodeBluetooth, decodeText, decodeVcard, decodeWifi, MIME_BLUETOOTH, MIME_WIFI } from './ndef.ts';
 import { RECORD_ANDROID_APP, sameRecords, type RawRecord } from './ndef.ts';
 import { buildRecord, validate, type Content, type Values } from './payloads.ts';
-import { actionFromUrl, textFromUrl } from './textpage.ts';
+import { actionFromUrl, contactFromUrl, eventFromUrl, textFromUrl } from './tagpages.ts';
 
 export interface Editable {
   contents: Content[];
@@ -24,6 +24,10 @@ function parameters(query: string): Values {
 function fromLink(url: string): Content | null {
   const text = textFromUrl(url);
   if (text !== null) return { type: 'page', values: { text } };
+  const contact = contactFromUrl(url);
+  if (contact) return { type: 'contact', values: { ...contact } };
+  const event = eventFromUrl(url);
+  if (event) return { type: 'event', values: { ...event } };
   const match = /^(tel|mailto|sms|geo):([^?]*)(?:\?(.*))?$/.exec(actionFromUrl(url) ?? url);
   if (!match) return null;
   const [, scheme, target = '', query = ''] = match;

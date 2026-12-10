@@ -1,7 +1,8 @@
 // Content types offered in the form: field definitions, validation and encoding.
 
 import { MIME_BLUETOOTH, MIME_WIFI, RECORD_ANDROID_APP, type WriteRecord } from './ndef.ts';
-import { actionPageUrl, textPageUrl } from './textpage.ts';
+import { isLocalDate, type CalendarEvent } from './calendar.ts';
+import { actionPageUrl, contactPageUrl, eventPageUrl, textPageUrl } from './tagpages.ts';
 
 export type ContentType =
   | 'page'
@@ -14,6 +15,7 @@ export type ContentType =
   | 'wifi'
   | 'bluetooth'
   | 'contact'
+  | 'event'
   | 'app'
   | 'custom';
 
@@ -28,7 +30,7 @@ export interface FieldDefinition {
   name: string;
   label: string;
   control?: 'input' | 'textarea' | 'select';
-  inputType?: 'text' | 'url' | 'tel' | 'email' | 'password';
+  inputType?: 'text' | 'url' | 'tel' | 'email' | 'password' | 'datetime-local';
   inputMode?: 'decimal';
   required?: boolean;
   hint?: string;
@@ -65,7 +67,7 @@ export const CONTENT_TYPES: Record<ContentType, TypeDefinition> = {
         label: 'Texte',
         control: 'textarea',
         required: true,
-        hint: 'Application fermée, le scan n’affiche rien. Utile pour une application qui lit le tag. Pour un affichage au scan, choisis « Texte ».',
+        hint: 'Application fermée, le scan n’affiche rien, sur Android comme sur iPhone. Utile pour une application qui lit le tag. Pour un affichage au scan, choisis « Texte ».',
       },
     ],
   },
@@ -110,7 +112,7 @@ export const CONTENT_TYPES: Record<ContentType, TypeDefinition> = {
   },
   wifi: {
     label: 'Wi-Fi',
-    warning: 'Le mot de passe est stocké en clair : toute personne qui scanne le tag peut le lire.',
+    warning: 'Le mot de passe est stocké en clair : toute personne qui scanne le tag peut le lire. Sans effet sur iPhone.',
     fields: [
       { name: 'ssid', label: 'Nom du réseau (SSID)', required: true, raw: true },
       {
@@ -134,7 +136,7 @@ export const CONTENT_TYPES: Record<ContentType, TypeDefinition> = {
   },
   bluetooth: {
     label: 'Bluetooth',
-    warning: 'Appairage en Bluetooth classique. Le résultat dépend du téléphone et de l’appareil.',
+    warning: 'Appairage en Bluetooth classique. Le résultat dépend du téléphone et de l’appareil. Sans effet sur iPhone.',
     fields: [
       { name: 'mac', label: 'Adresse MAC', required: true, raw: true, hint: 'Format AA:BB:CC:DD:EE:FF.' },
       { name: 'name', label: 'Nom de l’appareil' },
@@ -143,21 +145,43 @@ export const CONTENT_TYPES: Record<ContentType, TypeDefinition> = {
   contact: {
     label: 'Contact',
     fields: [
-      { name: 'name', label: 'Nom complet', required: true },
+      {
+        name: 'name',
+        label: 'Nom complet',
+        required: true,
+        hint: 'Le scan ouvre pastille.thomasbnt.dev, qui propose d’ajouter la fiche aux contacts.',
+      },
       { name: 'phone', label: 'Téléphone', inputType: 'tel' },
       { name: 'email', label: 'E-mail', inputType: 'email', raw: true },
       { name: 'org', label: 'Organisation' },
       { name: 'url', label: 'Site web', inputType: 'url', raw: true },
     ],
   },
+  event: {
+    label: 'Événement d’agenda',
+    fields: [
+      {
+        name: 'title',
+        label: 'Titre',
+        required: true,
+        hint: 'Le scan ouvre pastille.thomasbnt.dev, qui propose d’ajouter l’événement à l’agenda.',
+      },
+      { name: 'start', label: 'Début', inputType: 'datetime-local', required: true },
+      { name: 'end', label: 'Fin', inputType: 'datetime-local', hint: 'Laisser vide pour une durée d’une heure.' },
+      { name: 'location', label: 'Lieu' },
+      { name: 'notes', label: 'Notes', control: 'textarea' },
+    ],
+  },
   app: {
     label: 'Application Android',
+    warning: 'Android seulement : sans effet sur iPhone.',
     fields: [
       { name: 'packageName', label: 'Nom du paquet', required: true, raw: true, hint: 'Exemple : org.mozilla.firefox' },
     ],
   },
   custom: {
     label: 'Personnalisé (MIME)',
+    warning: 'Seule une application qui connaît ce type le lit : le scan n’ouvre rien, sur Android comme sur iPhone.',
     fields: [
       { name: 'mediaType', label: 'Type MIME', required: true, raw: true, hint: 'Exemple : application/json' },
       { name: 'data', label: 'Contenu', control: 'textarea', required: true, raw: true },
@@ -266,6 +290,16 @@ export function validate({ type, values }: Content): Values {
       checkEmail('email');
       checkUrl('url');
       break;
+    case 'event': {
+      const local = 'Date invalide.';
+      check('start', isLocalDate, local);
+      check('end', isLocalDate, local);
+      const end = value(values, 'end').trim();
+      if (!errors.start && !errors.end && end && end <= value(values, 'start').trim()) {
+        errors.end = 'La fin doit venir après le début.';
+      }
+      break;
+    }
     case 'app':
       check(
         'packageName',
@@ -339,6 +373,26 @@ export function encodeBluetooth(mac: string, name: string): Uint8Array {
   return concat(new Uint8Array([length & 0xff, length >> 8]), address, nameBlock);
 }
 
+/** Contact fields as written in the vCard: phone and site normalized. */
+function contactValues(values: Values): Values {
+  const phone = value(values, 'phone').trim();
+  const url = value(values, 'url').trim();
+  return {
+    name: value(values, 'name'),
+    phone: phone && normalizePhone(phone),
+    email: value(values, 'email'),
+    org: value(values, 'org'),
+    url: url && normalizeUrl(url),
+  };
+}
+
+export function eventOf(values: Values): CalendarEvent {
+  const [title, start, end, location, notes] = ['title', 'start', 'end', 'location', 'notes'].map((name) =>
+    value(values, name),
+  ) as [string, string, string, string, string];
+  return { title, start, end, location, notes };
+}
+
 const escapeVcard = (input: string) => input.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
 
 export function encodeVcard(values: Values): string {
@@ -409,8 +463,11 @@ export function buildRecord(content: Content): WriteRecord {
         mediaType: MIME_BLUETOOTH,
         data: encodeBluetooth(value(values, 'mac'), value(values, 'name').trim()),
       };
+    // A vCard on a tag is ignored by iPhones and by many Android phones: a page offers the file.
     case 'contact':
-      return { recordType: 'mime', mediaType: 'text/vcard', data: encoder.encode(encodeVcard(values)) };
+      return { recordType: 'url', data: contactPageUrl(contactValues(values)) };
+    case 'event':
+      return { recordType: 'url', data: eventPageUrl(eventOf(values)) };
     case 'app':
       return { recordType: RECORD_ANDROID_APP, data: encoder.encode(value(values, 'packageName').trim()) };
     case 'custom':
@@ -504,6 +561,8 @@ export function qrText(content: Content): string | null {
     }
     case 'contact':
       return encodeVcard(values);
+    case 'event':
+      return eventPageUrl(eventOf(values));
     default:
       return null;
   }

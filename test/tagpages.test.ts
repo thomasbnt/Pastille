@@ -6,11 +6,17 @@ import {
   actionFromHash,
   actionFromUrl,
   actionPageUrl,
+  appleUri,
+  contactFromUrl,
+  contactPageUrl,
+  eventFromHash,
+  eventFromUrl,
+  eventPageUrl,
   TEXT_PAGE,
   textFromHash,
   textFromUrl,
   textPageUrl,
-} from '../src/lib/textpage.ts';
+} from '../src/lib/tagpages.ts';
 
 test('any text survives the trip through the link', () => {
   const samples = [
@@ -69,4 +75,19 @@ test('a scanned action link is shown as its action', () => {
     title: 'Appel téléphonique',
     fields: [{ label: 'Adresse', value: 'tel:+33612345678', href: 'tel:+33612345678' }],
   });
+});
+
+test('contact and event fields survive the trip through the link', () => {
+  const contact = { name: 'Zoé & Co = 1+1', phone: '+33612345678', email: 'z@exemple.fr', org: '', url: 'https://a.fr/b' };
+  assert.deepEqual(contactFromUrl(contactPageUrl(contact)), contact);
+  const event = { title: 'Fête', start: '2026-12-10T14:30', end: '', location: 'Ici, là', notes: 'a\nb' };
+  assert.deepEqual(eventFromUrl(eventPageUrl(event)), event);
+  assert.equal(contactFromUrl(eventPageUrl(event)), null);
+  assert.equal(eventFromHash('#t=%E0%A4%A'), null);
+});
+
+test('an iPhone gets a map link and its own SMS form', () => {
+  assert.equal(appleUri('geo:48.85,-2.3'), 'https://maps.apple.com/?ll=48.85,-2.3&q=48.85,-2.3');
+  assert.equal(appleUri('sms:0612?body=Salut'), 'sms:0612&body=Salut');
+  assert.equal(appleUri('tel:+33612'), 'tel:+33612');
 });

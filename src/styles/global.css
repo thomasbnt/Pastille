@@ -217,7 +217,8 @@ main {
   }
 }
 
-button:where(.primary, .secondary, .danger, .tertiary) {
+button:where(.primary, .secondary, .danger, .tertiary),
+a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -231,17 +232,20 @@ button:where(.primary, .secondary, .danger, .tertiary) {
   font: inherit;
   font-weight: 650;
   line-height: 1.3;
+  text-decoration: none;
   cursor: pointer;
   user-select: none;
 }
 
-button.primary {
+button.primary,
+a.button.primary {
   background: var(--accent);
   color: var(--on-accent);
   box-shadow: 0 0.25rem 0.875rem color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
-button.secondary {
+button.secondary,
+a.button.secondary {
   border-color: color-mix(in srgb, var(--accent) 24%, transparent);
   background: var(--accent-soft);
   color: var(--accent);
@@ -265,12 +269,14 @@ button {
 }
 
 @media (hover: hover) {
-  button:where(.primary, .secondary, .danger, .tertiary):enabled:hover {
+  button:where(.primary, .secondary, .danger, .tertiary):enabled:hover,
+  a.button:hover {
     background-image: linear-gradient(rgb(127 127 127 / 0.14) 0 0);
   }
 }
 
-button:where(.primary, .secondary, .danger, .tertiary):enabled:active {
+button:where(.primary, .secondary, .danger, .tertiary):enabled:active,
+a.button:active {
   background-image: linear-gradient(rgb(127 127 127 / 0.26) 0 0);
   box-shadow: none;
 }
@@ -803,16 +809,19 @@ details.box > :last-child {
   margin: 0;
 }
 
-.card dl {
+.card dl,
+.tag-fields {
   margin: 0;
 }
 
-.card dt {
+.card dt,
+.tag-fields dt {
   color: var(--muted);
   font-size: 0.85rem;
 }
 
-.card dd {
+.card dd,
+.tag-fields dd {
   margin: 0 0 0.5rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -1160,7 +1169,8 @@ dialog::backdrop {
 }
 
 #copy-tag-text,
-#open-action {
+#open-action,
+.text-page a.button {
   width: 100%;
 }
 
@@ -1214,4 +1224,8 @@ dialog::backdrop {
   margin: 0;
   padding: 0;
   accent-color: var(--accent);
+}
+
+.text-page a.button + a.button {
+  margin-block-start: 0.75rem;
 }

@@ -1,42 +1,17 @@
 ---
-// Opened by scanning a call, e-mail, SMS or position tag: Android only opens http(s) links from a
+// Opened by scanning a call, e-mail, SMS or position tag: phones only open http(s) links from a
 // tag, so this page hands the "tel:", "mailto:", "sms:" or "geo:" link to the right application.
-import '../styles/icons.css';
-import '../styles/global.css';
+import TagPage from '../components/TagPage.astro';
 ---
 
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Action d’un tag : Pastille</title>
-    <meta name="robots" content="noindex" />
-    <meta name="color-scheme" content="light dark" />
-    <!-- Updated by theme.js with the chosen colour. -->
-    <meta name="theme-color" content="#4338ca" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <script is:inline src="/theme.js"></script>
-  </head>
-  <body class="text-page">
-    <header>
-      <div class="topbar">
-        <a class="brand" href="/"><img src="/icon.svg" alt="" width="40" height="40" /> Pastille</a>
-      </div>
-    </header>
-
-    <main>
-      <h1 id="action-title">Action du tag</h1>
-      <noscript><p class="warning">JavaScript est nécessaire pour ouvrir cette action.</p></noscript>
-      <section class="box">
-        <p id="tag-text" dir="auto"></p>
-        <button type="button" class="primary" id="open-action" hidden></button>
-      </section>
-      <p class="muted">Contenu choisi par la personne qui a créé ce tag ou ce lien. Pastille ne le vérifie pas.</p>
-    </main>
-
-    <script>
-      import '../scripts/action-page.ts';
-    </script>
-  </body>
-</html>
+<TagPage title="Action d’un tag">
+  <h1 id="action-title">Action du tag</h1>
+  <noscript><p class="warning">JavaScript est nécessaire pour ouvrir cette action.</p></noscript>
+  <section class="box">
+    <p id="tag-text" dir="auto"></p>
+    <button type="button" class="primary" id="open-action" hidden></button>
+  </section>
+  <script>
+    import '../scripts/action-page.ts';
+  </script>
+</TagPage>

@@ -1,0 +1,38 @@
+---
+// Frame of the pages opened by scanning a tag. Kept apart from the app: nothing to install or enable.
+import '../styles/icons.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title} : Pastille</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Updated by theme.js with the chosen colour. -->
+    <meta name="theme-color" content="#4338ca" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script is:inline src="/theme.js"></script>
+  </head>
+  <body class="text-page">
+    <header>
+      <div class="topbar">
+        <a class="brand" href="/"><img src="/icon.svg" alt="" width="40" height="40" /> Pastille</a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+      <p class="muted">Contenu choisi par la personne qui a créé ce tag ou ce lien. Pastille ne le vérifie pas.</p>
+    </main>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 // Shows the text carried by the link. It comes from outside: only ever inserted as text.
 
-import { textFromHash } from '../lib/textpage.ts';
+import { textFromHash } from '../lib/tagpages.ts';
 import { $ } from './dom.ts';
 
 const output = $('#tag-text');

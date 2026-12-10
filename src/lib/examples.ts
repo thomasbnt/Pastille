@@ -84,8 +84,22 @@ export const EXAMPLES: Example[] = [
     effect: 'Le tag contient une fiche de contact (vCard) avec un nom et un numéro.',
     content: { type: 'contact', values: { name: 'Camille Martin', phone: '06 39 98 00 00' } },
     limits: [
-      'L’ajout au carnet d’adresses au scan n’est pas vérifié par Pastille.',
+      'Au scan, une page de Pastille propose d’ajouter la fiche aux contacts.',
       'Chaque champ ajouté (e-mail, organisation, site) prend de la place sur le tag.',
+      NOT_VERIFIED,
+    ],
+  },
+  {
+    id: 'event',
+    title: 'Ajouter un événement',
+    effect: 'Au scan, une page de Pastille propose d’ajouter l’événement à l’agenda du téléphone.',
+    content: {
+      type: 'event',
+      values: { title: 'Atelier NFC', start: '2027-03-15T18:30', end: '', location: 'Salle 2', notes: '' },
+    },
+    limits: [
+      'L’heure suit le fuseau du téléphone qui scanne.',
+      'Sur Android, l’ajout passe par Google Agenda ou par le fichier .ics.',
       NOT_VERIFIED,
     ],
   },

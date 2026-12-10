@@ -27,6 +27,7 @@ const samples: Record<ContentType, Content['values']> = {
   wifi: { ssid: 'Maison', security: 'wpa2', password: 'motdepasse' },
   bluetooth: { mac: 'aa-bb-cc-dd-ee-ff', name: 'Enceinte' },
   contact: { name: 'Camille Martin', phone: '06 12 34 56 78', email: 'c@exemple.fr' },
+  event: { title: 'Atelier', start: '2026-12-10T14:30', end: '', location: 'Salle 2', notes: '' },
   app: { packageName: 'org.mozilla.firefox' },
   custom: { mediaType: 'application/json', data: '{"a":1}' },
 };
@@ -49,6 +50,21 @@ test('URI content types produce the expected URI', () => {
   assert.equal(uri('email'), `${action}mailto:nom@exemple.fr?subject=Un%20objet&body=a%20%26%20b`);
   assert.equal(uri('sms'), `${action}sms:0612345678?body=Salut`);
   assert.equal(uri('geo'), `${action}geo:48.8566,2.3522`);
+  assert.equal(
+    uri('contact'),
+    'https://pastille.thomasbnt.dev/c/#n=Camille+Martin&t=0612345678&e=c@exemple.fr',
+  );
+  assert.equal(uri('event'), 'https://pastille.thomasbnt.dev/e/#t=Atelier&s=2026-12-10T14:30&l=Salle+2');
+});
+
+test('an event needs a real date and an end after its start', () => {
+  const errors = (values: Record<string, string>) =>
+    validate({ type: 'event', values: { title: 'A', start: '2026-12-10T14:30', ...values } });
+  assert.deepEqual(errors({}), {});
+  assert.ok(errors({ start: '2026-02-30T10:00' }).start);
+  assert.ok(errors({ start: '10/12/2026' }).start);
+  assert.ok(errors({ end: '2026-12-10T14:00' }).end);
+  assert.deepEqual(errors({ end: '2026-12-10T16:00' }), {});
 });
 
 test('a host with a port is not mistaken for a scheme', () => {

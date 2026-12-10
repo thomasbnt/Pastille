@@ -1,6 +1,7 @@
 // Pure NDEF helpers: no DOM, no browser-only API, so they can be tested with Node.
 
-import { actionFromUrl, textFromUrl } from './textpage.ts';
+import { formatLocal } from './calendar.ts';
+import { actionFromUrl, contactFromUrl, eventFromUrl, textFromUrl, type EventFields } from './tagpages.ts';
 
 /** A record read from a tag, detached from the Web NFC objects. */
 export interface RawRecord {
@@ -225,6 +226,34 @@ function linkField(label: string, value: string): DetailField {
   return href ? field(label, value, { href }) : field(label, value);
 }
 
+const present = (fields: (DetailField | '')[]) => fields.filter((item): item is DetailField => Boolean(item));
+
+export function describeContact(contact: Contact): Description {
+  return {
+    title: 'Contact',
+    fields: present([
+      contact.name && field('Nom', contact.name),
+      contact.phone && linkField('Téléphone', `tel:${contact.phone.replace(/\s/g, '')}`),
+      contact.email && linkField('E-mail', `mailto:${contact.email}`),
+      contact.org && field('Organisation', contact.org),
+      contact.url && linkField('Site web', contact.url),
+    ]),
+  };
+}
+
+export function describeEvent(event: EventFields): Description {
+  return {
+    title: 'Événement',
+    fields: present([
+      field('Titre', event.title),
+      field('Début', formatLocal(event.start)),
+      event.end && field('Fin', formatLocal(event.end)),
+      event.location && field('Lieu', event.location),
+      event.notes && field('Notes', event.notes),
+    ]),
+  };
+}
+
 function hexDescription(title: string, raw: RawRecord): Description {
   const data = raw.data ?? new Uint8Array();
   const preview = toHex(data.subarray(0, HEX_PREVIEW_BYTES));
@@ -264,15 +293,7 @@ function describeMime(raw: RawRecord): Description {
     }
   }
   if (mediaType === 'text/vcard' || mediaType === 'text/x-vcard') {
-    const contact = decodeVcard(decodeText(data));
-    const fields = [
-      contact.name && field('Nom', contact.name),
-      contact.phone && linkField('Téléphone', `tel:${contact.phone.replace(/\s/g, '')}`),
-      contact.email && linkField('E-mail', `mailto:${contact.email}`),
-      contact.org && field('Organisation', contact.org),
-      contact.url && linkField('Site web', contact.url),
-    ].filter((item): item is DetailField => Boolean(item));
-    return { title: 'Contact', fields };
+    return describeContact(decodeVcard(decodeText(data)));
   }
   if (mediaType.startsWith('text/') || mediaType.includes('json')) {
     let text = decodeText(data);
@@ -299,6 +320,10 @@ export function describeRecord(raw: RawRecord): Description {
       const url = decodeText(raw.data);
       const text = textFromUrl(url);
       if (text !== null) return { title: 'Texte', fields: [field('Texte', text)] };
+      const contact = contactFromUrl(url);
+      if (contact) return describeContact(contact);
+      const event = eventFromUrl(url);
+      if (event) return describeEvent(event);
       // Older tags hold the "tel:" link itself instead of the link to the action page.
       const target = actionFromUrl(url) ?? url;
       const title = ACTION_TITLES[target.slice(0, target.indexOf(':')).toLowerCase()] ?? 'Lien';

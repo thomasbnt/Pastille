@@ -120,6 +120,15 @@ const types = Object.entries(CONTENT_TYPES) as [ContentType, (typeof CONTENT_TYP
     </div>
   </details>
 
+  <section class="box" aria-labelledby="diagnose-title">
+    <h2 id="diagnose-title">Tester un tag</h2>
+    <p class="muted">
+      Vérifie que le tag se lit, accepte l’écriture et relit ce qui est écrit. Son contenu est remis à la fin.
+    </p>
+    <button type="button" class="secondary" id="diagnose" data-icon="scan">Tester un tag</button>
+    <div id="diagnose-result"></div>
+  </section>
+
   <section class="box" aria-labelledby="erase-title">
     <h2 id="erase-title">Vider un tag</h2>
     <p class="muted">Supprime tout le contenu. Le tag reste réutilisable.</p>

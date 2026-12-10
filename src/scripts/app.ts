@@ -2,6 +2,7 @@
 
 import type { RawRecord } from '../lib/ndef.ts';
 import { contentFromShare, SHARE_PARAMETERS } from '../lib/payloads.ts';
+import { initDiagnose } from './diagnose.ts';
 import { initExamples } from './examples.ts';
 import { initInstall } from './install.ts';
 import { initLibrary } from './library.ts';
@@ -116,6 +117,7 @@ initRead(rewrite, emptyTag, ({ contents, lossy }) => {
   );
 });
 initWrite();
+initDiagnose();
 initLibrary((template) => {
   loadTemplate(template);
   showWriteTab();

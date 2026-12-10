@@ -40,7 +40,7 @@
 </p>
 
 > [!IMPORTANT]
-> La lecture et l'écriture NFC fonctionnent uniquement avec **Chrome sur Android**. Sur ordinateur et sur iPhone, l'application s'affiche mais ses commandes sont désactivées.
+> La lecture et l'écriture NFC fonctionnent uniquement avec **Chrome sur Android**. Sur ordinateur et sur iPhone, l'application s'affiche mais ses commandes sont désactivées. Un iPhone XS ou plus récent lit en revanche les tags écrits par Pastille (voir [Scan sur iPhone](#scan-sur-iphone)).
 
 ## Utiliser
 
@@ -65,12 +65,12 @@ Aucune clé n'est nécessaire : un tag non verrouillé peut être lu et réécri
 | Onglet | Ce qu'on y fait |
 | --- | --- |
 | **Lire** | Voir le contenu et l'état de la signature, modifier le contenu, copier le texte, réécrire sur un autre tag, vider le tag, nommer le tag |
-| **Écrire** | Créer un ou plusieurs contenus par tag, vérifier après écriture, écrire en série, copier, vider un tag, générer un QR code |
+| **Écrire** | Créer un ou plusieurs contenus par tag, vérifier après écriture, écrire en série, copier, tester ou vider un tag, générer un QR code |
 | **Exemples** | Voir ce qu'un tag peut faire et ses limites, préremplir « Écrire » avec un exemple, l'enregistrer comme modèle (sans mot de passe). Les exemples sont dans [examples.ts](src/lib/examples.ts) |
 | **Mes tags** | Modèles, inventaire, historique désactivable, sauvegarde et import en JSON (inventaire, modèles, clés de confiance) |
 | **Sécurité** | Protection de l'écriture, signature, clés de confiance |
 
-**Contenus pris en charge** : texte affiché au scan, texte brut, lien, appel, e-mail, SMS, position, Wi-Fi, Bluetooth, contact, application Android et type MIME libre.
+**Contenus pris en charge** : texte affiché au scan, texte brut, lien, appel, e-mail, SMS, position, Wi-Fi, Bluetooth, contact, événement d'agenda, application Android et type MIME libre.
 
 **Thème** : apparence automatique, claire ou sombre, et quatre couleurs, depuis le bouton en haut de l'écran. Le choix reste sur le téléphone, hors sauvegarde.
 
@@ -83,12 +83,24 @@ Aucune clé n'est nécessaire : un tag non verrouillé peut être lu et réécri
 | Texte | Ouvre le navigateur sur le texte | Un lien `https://pastille.thomasbnt.dev/t/#…` |
 | Texte brut | N'affiche rien : Android n'ouvre aucune application pour du texte brut | Le texte seul |
 | Appel, e-mail, SMS, position | Ouvre la page Pastille, qui lance l'application (Téléphone, messagerie, Messages, cartes) avec le contenu prérempli | Un lien `https://pastille.thomasbnt.dev/a/#tel:…` |
+| Contact | Ouvre la fiche, avec « Ajouter aux contacts » (fichier `.vcf`) | Un lien `https://pastille.thomasbnt.dev/c/#n=…` |
+| Événement d'agenda | Ouvre l'événement, avec Google Agenda ou le fichier `.ics` | Un lien `https://pastille.thomasbnt.dev/e/#t=…` |
 
-Android n'ouvre que les liens `http(s)` d'un tag : un lien `tel:`, `mailto:`, `sms:` ou `geo:` écrit tel quel ne fait rien au scan, faute d'application qui le réclame. La page `/a` le relaie et n'accepte que ces quatre schémas. Le QR code, lui, garde le lien direct. Un ancien tag au lien direct se recharge dans son formulaire : le réécrire le met à jour.
+Android n'ouvre que les liens `http(s)` d'un tag : un lien `tel:`, `mailto:`, `sms:` ou `geo:` écrit tel quel ne fait rien au scan, faute d'application qui le réclame. La page `/a` le relaie et n'accepte que ces quatre schémas. Une fiche vCard écrite telle quelle est ignorée par l'iPhone et par beaucoup de téléphones Android : le contact passe donc lui aussi par une page. Pour un événement, aucun téléphone n'ouvre d'agenda depuis un tag. L'heure d'un événement suit le fuseau du téléphone qui scanne. Le QR code d'un appel, d'un e-mail, d'un SMS, d'une position ou d'un contact garde le contenu direct, que l'appareil photo sait ouvrir. Un ancien tag (lien direct ou vCard) se recharge dans son formulaire : le réécrire le met à jour.
 
-Le texte ou l'action suit le `#` : le navigateur ne l'envoie pas au serveur. Toute personne qui scanne le tag peut le lire. L'adresse occupe environ 27 octets, et une lettre accentuée en occupe 6. L'adresse du site de production est fixée dans [textpage.ts](src/lib/textpage.ts) : la changer rend les tags déjà écrits dépendants de l'ancienne.
+Les clés courtes des liens (`n`, `t`, `e`…) sont écrites sur les tags : les changer rendrait les tags existants illisibles.
 
-Écrire ne demande aucune confirmation : il suffit d'approcher le tag, ou d'appuyer sur « Arrêter ». Vider ou supprimer se confirme en glissant. Pastille ne verrouille jamais un tag.
+### Scan sur iPhone
+
+Un iPhone XS ou plus récent lit un tag en arrière-plan quand il contient un lien `https`. Les contenus qui passent par une page de Pastille fonctionnent donc : texte, lien, appel, e-mail, SMS, position, contact et événement. La page adapte la position (Plans d'Apple) et le SMS au format de l'iPhone. Le Wi-Fi, le Bluetooth, l'application Android, le texte brut et le type MIME libre restent sans effet. Safari ne donne pas accès au NFC : l'écriture se fait toujours depuis Chrome sur Android.
+
+### Tester un tag
+
+« Tester un tag » lit le tag, y écrit un texte de test, le relit après l'avoir retiré et rapproché, puis remet le contenu d'origine. Le résultat indique si le tag se lit, accepte l'écriture, relit fidèlement, son numéro de série et la taille estimée de son contenu. Si le test est interrompu avant la remise, le contenu d'origine est prêt dans « Copier un tag ». Le navigateur ne donne ni le modèle de la puce ni sa capacité réelle.
+
+Le texte ou l'action suit le `#` : le navigateur ne l'envoie pas au serveur. Toute personne qui scanne le tag peut le lire. L'adresse occupe environ 27 octets, et une lettre accentuée en occupe 6. L'adresse du site de production est fixée dans [tagpages.ts](src/lib/tagpages.ts) : la changer rend les tags déjà écrits dépendants de l'ancienne.
+
+Écrire ne demande aucune confirmation : il suffit d'approcher le tag, ou d'appuyer sur « Arrêter ». Vider, tester ou supprimer se confirme en glissant. Pastille ne verrouille jamais un tag.
 
 ## Limites
 
@@ -110,7 +122,7 @@ Au choix : mot de passe, code 2FA à 6 chiffres (TOTP), passkey ou clé de sécu
 | Action | Protection active, identification de plus de 30 minutes | Sinon |
 | --- | --- | --- |
 | Écrire, copier | Identification | Rien |
-| Vider un tag, supprimer un moyen d'identification ou une clé | Identification | Glissement |
+| Vider ou tester un tag, supprimer un moyen d'identification ou une clé | Identification | Glissement |
 | Autres réglages de sécurité | Identification | Rien |
 
 Une identification vaut pour toutes ces actions pendant 30 minutes. Recharger la page la redemande.
@@ -191,7 +203,7 @@ Sur le téléphone, ouvrir `chrome://flags/#unsafely-treat-insecure-origin-as-se
 src/
   components/   un composant Astro par onglet
   lib/          logique sans navigateur (NDEF, contenus, stockage, signature)
-  pages/        l'application et les pages ouvertes au scan (`t` : texte, `a` : action)
+  pages/        l'application et les pages ouvertes au scan (`t` : texte, `a` : action, `c` : contact, `e` : événement)
   scripts/      NFC et interface
   styles/       feuilles de style et icônes
 public/         manifeste, service worker, thème, logo, en-têtes de sécurité

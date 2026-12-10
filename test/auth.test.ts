@@ -54,4 +54,9 @@ test('corrupted protection settings are treated as none', () => {
     assert.equal(hasProtection(parseProtection(text)), false, String(text));
   }
   assert.equal(hasProtection(parseProtection('{"totp":"ABCD"}')), true);
+  const password = (iterations: number) =>
+    parseProtection(JSON.stringify({ password: { salt: 'a', hash: 'b', iterations } })).password;
+  assert.equal(password(0), undefined);
+  assert.equal(password(1.5), undefined);
+  assert.ok(password(600_000));
 });

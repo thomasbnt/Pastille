@@ -120,7 +120,10 @@ export function parseProtection(text: string | null): Protection {
     isObject(password) &&
     typeof password.salt === 'string' &&
     typeof password.hash === 'string' &&
-    typeof password.iterations === 'number'
+    typeof password.iterations === 'number' &&
+    // Below this, the hash would be weak, and zero would make every attempt fail.
+    Number.isInteger(password.iterations) &&
+    password.iterations >= 100_000
   ) {
     result.password = { salt: password.salt, hash: password.hash, iterations: password.iterations };
   }

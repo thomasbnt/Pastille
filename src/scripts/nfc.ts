@@ -12,11 +12,19 @@ export function nfcSupport(): { available: boolean; title: string; reason: strin
   if (window.isSecureContext && 'NDEFReader' in window) return { available: true, title: '', reason: '' };
 
   // The user agent only picks the wording: availability relies on feature detection.
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    return {
+      available: false,
+      title: 'Écriture impossible sur iPhone',
+      reason:
+        'Safari ne donne pas accès au NFC : écris les tags avec Chrome sur Android. Un iPhone XS ou plus récent lit en revanche ces tags en les approchant : texte, lien, appel, e-mail, SMS, position, contact et événement.',
+    };
+  }
   if (!/Android/i.test(navigator.userAgent)) {
     return {
       available: false,
       title: 'Pas de NFC sur cet appareil',
-      reason: 'Sur ordinateur et iPhone, tu peux seulement parcourir l’app. Pour lire et écrire, ouvre-la dans Chrome sur Android.',
+      reason: 'Sur ordinateur, tu peux seulement parcourir l’app. Pour lire et écrire, ouvre-la dans Chrome sur Android.',
     };
   }
   return {

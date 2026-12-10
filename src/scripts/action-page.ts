@@ -1,8 +1,9 @@
 // Opens the link carried after the "#". It comes from outside: only the allowed schemes are
 // opened, and its parts are only ever inserted as text.
 
-import { actionFromHash } from '../lib/textpage.ts';
+import { actionFromHash, appleUri } from '../lib/tagpages.ts';
 import { $ } from './dom.ts';
+import { isApple } from './tag-page.ts';
 
 const title = $('#action-title');
 const output = $('#tag-text');
@@ -38,9 +39,10 @@ function describe(uri: string): string {
 let uri: string | null = null;
 
 function show(): void {
-  uri = actionFromHash(location.hash);
-  const action = uri && ACTIONS[uri.slice(0, uri.indexOf(':')).toLowerCase()];
-  if (!uri || !action) {
+  const carried = actionFromHash(location.hash);
+  uri = carried && isApple() ? appleUri(carried) : carried;
+  const action = carried && ACTIONS[carried.slice(0, carried.indexOf(':')).toLowerCase()];
+  if (!carried || !action) {
     title.textContent = 'Action du tag';
     output.textContent = 'Ce lien est abîmé ou ne correspond à aucune action.';
     output.dataset.empty = 'true';
@@ -48,12 +50,12 @@ function show(): void {
     return;
   }
   title.textContent = action.title;
-  output.textContent = describe(uri);
+  output.textContent = describe(carried);
   output.dataset.empty = 'false';
   open.textContent = action.button;
   open.hidden = false;
   // Opens the application at once. A browser that waits for a press keeps the button.
-  location.assign(uri);
+  location.assign(uri!);
 }
 
 open.addEventListener('click', () => {

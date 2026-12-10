@@ -1,11 +1,11 @@
 // Content types offered in the form: field definitions, validation and encoding.
 
 import { MIME_BLUETOOTH, MIME_WIFI, RECORD_ANDROID_APP, type WriteRecord } from './ndef.ts';
-import { textPageUrl } from './textpage.ts';
+import { actionPageUrl, textPageUrl } from './textpage.ts';
 
 export type ContentType =
-  | 'text'
   | 'page'
+  | 'text'
   | 'url'
   | 'tel'
   | 'email'
@@ -45,7 +45,7 @@ export interface TypeDefinition {
 }
 
 export const CONTENT_TYPES: Record<ContentType, TypeDefinition> = {
-  text: {
+  page: {
     label: 'Texte',
     fields: [
       {
@@ -53,19 +53,19 @@ export const CONTENT_TYPES: Record<ContentType, TypeDefinition> = {
         label: 'Texte',
         control: 'textarea',
         required: true,
-        hint: 'Application fermée, le scan n’affiche rien. Pour un affichage au scan, choisis « Texte à afficher ».',
+        hint: 'Le scan ouvre pastille.thomasbnt.dev, qui affiche ce texte. Toute personne qui scanne le tag peut le lire.',
       },
     ],
   },
-  page: {
-    label: 'Texte à afficher',
+  text: {
+    label: 'Texte brut (sans affichage)',
     fields: [
       {
         name: 'text',
         label: 'Texte',
         control: 'textarea',
         required: true,
-        hint: 'Le scan ouvre pastille.thomasbnt.dev, qui affiche ce texte. Toute personne qui scanne le tag peut le lire.',
+        hint: 'Application fermée, le scan n’affiche rien. Utile pour une application qui lit le tag. Pour un affichage au scan, choisis « Texte ».',
       },
     ],
   },
@@ -77,12 +77,19 @@ export const CONTENT_TYPES: Record<ContentType, TypeDefinition> = {
   },
   tel: {
     label: 'Appel téléphonique',
-    fields: [{ name: 'number', label: 'Numéro', inputType: 'tel', required: true }],
+    fields: [{ name: 'number', label: 'Numéro', inputType: 'tel', required: true, hint: 'Le scan ouvre pastille.thomasbnt.dev, qui lance l’appli Téléphone.' }],
   },
   email: {
     label: 'E-mail',
     fields: [
-      { name: 'address', label: 'Destinataire', inputType: 'email', required: true, raw: true },
+      {
+        name: 'address',
+        label: 'Destinataire',
+        inputType: 'email',
+        required: true,
+        raw: true,
+        hint: 'Le scan ouvre pastille.thomasbnt.dev, qui lance la messagerie.',
+      },
       { name: 'subject', label: 'Objet' },
       { name: 'body', label: 'Message', control: 'textarea' },
     ],
@@ -90,14 +97,14 @@ export const CONTENT_TYPES: Record<ContentType, TypeDefinition> = {
   sms: {
     label: 'SMS',
     fields: [
-      { name: 'number', label: 'Numéro', inputType: 'tel', required: true },
+      { name: 'number', label: 'Numéro', inputType: 'tel', required: true, hint: 'Le scan ouvre pastille.thomasbnt.dev, qui lance l’appli Messages.' },
       { name: 'body', label: 'Message', control: 'textarea' },
     ],
   },
   geo: {
     label: 'Position GPS',
     fields: [
-      { name: 'latitude', label: 'Latitude', inputMode: 'decimal', required: true, raw: true, hint: 'Entre -90 et 90.' },
+      { name: 'latitude', label: 'Latitude', inputMode: 'decimal', required: true, raw: true, hint: 'Entre -90 et 90. Le scan ouvre pastille.thomasbnt.dev, qui lance l’appli de cartes.' },
       { name: 'longitude', label: 'Longitude', inputMode: 'decimal', required: true, raw: true, hint: 'Entre -180 et 180.' },
     ],
   },
@@ -383,11 +390,13 @@ export function buildRecord(content: Content): WriteRecord {
       return { recordType: 'text', lang: 'fr', data: value(values, 'text') };
     case 'page':
     case 'url':
+      return { recordType: 'url', data: toUri(content) };
+    // Android opens nothing for these links on a tag: a page of the app opens them instead.
     case 'tel':
     case 'email':
     case 'sms':
     case 'geo':
-      return { recordType: 'url', data: toUri(content) };
+      return { recordType: 'url', data: actionPageUrl(toUri(content)) };
     case 'wifi':
       return {
         recordType: 'mime',
@@ -511,5 +520,5 @@ export function contentFromShare(parameters: URLSearchParams): Content | null {
   // Android apps usually put the shared link in "text".
   if (text && /^https?:\/\/\S+$/i.test(text)) return { type: 'url', values: { url: text } };
   const shared = text || title;
-  return shared ? { type: 'text', values: { text: shared } } : null;
+  return shared ? { type: 'page', values: { text: shared } } : null;
 }

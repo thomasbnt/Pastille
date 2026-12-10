@@ -95,7 +95,7 @@ export const EXAMPLES: Example[] = [
     effect: 'Au scan, le navigateur s’ouvre sur pastille.thomasbnt.dev, qui affiche ton texte.',
     content: { type: 'page', values: { text: 'Bienvenue !' } },
     limits: [
-      'Le type « Texte » seul n’affiche rien au scan : c’est pourquoi cet exemple utilise « Texte à afficher ».',
+      'Le type « Texte brut » n’affiche rien au scan : c’est pourquoi cet exemple utilise « Texte ».',
       'Toute personne qui scanne le tag peut lire le texte.',
       'Garde un texte court : une lettre accentuée occupe 6 octets.',
     ],

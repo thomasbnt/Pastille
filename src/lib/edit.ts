@@ -3,7 +3,7 @@
 import { decodeBluetooth, decodeText, decodeVcard, decodeWifi, MIME_BLUETOOTH, MIME_WIFI } from './ndef.ts';
 import { RECORD_ANDROID_APP, sameRecords, type RawRecord } from './ndef.ts';
 import { buildRecord, validate, type Content, type Values } from './payloads.ts';
-import { textFromUrl } from './textpage.ts';
+import { actionFromUrl, textFromUrl } from './textpage.ts';
 
 export interface Editable {
   contents: Content[];
@@ -24,7 +24,7 @@ function parameters(query: string): Values {
 function fromLink(url: string): Content | null {
   const text = textFromUrl(url);
   if (text !== null) return { type: 'page', values: { text } };
-  const match = /^(tel|mailto|sms|geo):([^?]*)(?:\?(.*))?$/.exec(url);
+  const match = /^(tel|mailto|sms|geo):([^?]*)(?:\?(.*))?$/.exec(actionFromUrl(url) ?? url);
   if (!match) return null;
   const [, scheme, target = '', query = ''] = match;
   try {
@@ -69,8 +69,10 @@ function fromRecord(record: RawRecord): Content | null {
       const link: Content = { type: 'url', values: { url } };
       const specific = fromLink(url);
       // A link the specific form cannot reproduce stays a plain link.
-      const exact =
-        specific && !Object.keys(validate(specific)).length && sameRecords([buildRecord(specific)], [record]);
+      // An older tag holding the "tel:" link itself is upgraded when written back.
+      const unwrap = (link: string) => actionFromUrl(link) ?? link;
+      const built = specific && !Object.keys(validate(specific)).length && buildRecord(specific).data;
+      const exact = typeof built === 'string' && unwrap(built) === unwrap(url);
       return exact ? specific : link;
     }
     case 'mime':

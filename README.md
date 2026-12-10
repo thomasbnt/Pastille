@@ -70,7 +70,7 @@ Aucune clé n'est nécessaire : un tag non verrouillé peut être lu et réécri
 | **Mes tags** | Modèles, inventaire, historique désactivable, sauvegarde et import en JSON (inventaire, modèles, clés de confiance) |
 | **Sécurité** | Protection de l'écriture, signature, clés de confiance |
 
-**Contenus pris en charge** : texte, texte à afficher, lien, appel, e-mail, SMS, position, Wi-Fi, Bluetooth, contact, application Android et type MIME libre.
+**Contenus pris en charge** : texte affiché au scan, texte brut, lien, appel, e-mail, SMS, position, Wi-Fi, Bluetooth, contact, application Android et type MIME libre.
 
 **Thème** : apparence automatique, claire ou sombre, et quatre couleurs, depuis le bouton en haut de l'écran. Le choix reste sur le téléphone, hors sauvegarde.
 
@@ -80,10 +80,13 @@ Aucune clé n'est nécessaire : un tag non verrouillé peut être lu et réécri
 
 | Type | Application fermée, le scan | Contenu du tag |
 | --- | --- | --- |
-| Texte | N'affiche rien : Android n'ouvre aucune application pour du texte brut | Le texte seul |
-| Texte à afficher | Ouvre le navigateur sur le texte | Un lien `https://pastille.thomasbnt.dev/t/#…` |
+| Texte | Ouvre le navigateur sur le texte | Un lien `https://pastille.thomasbnt.dev/t/#…` |
+| Texte brut | N'affiche rien : Android n'ouvre aucune application pour du texte brut | Le texte seul |
+| Appel, e-mail, SMS, position | Ouvre la page Pastille, qui lance l'application (Téléphone, messagerie, Messages, cartes) avec le contenu prérempli | Un lien `https://pastille.thomasbnt.dev/a/#tel:…` |
 
-Le texte suit le `#` : le navigateur ne l'envoie pas au serveur. Toute personne qui scanne le tag peut le lire. L'adresse occupe environ 27 octets, et une lettre accentuée en occupe 6. L'adresse du site de production est fixée dans [textpage.ts](src/lib/textpage.ts) : la changer rend les tags déjà écrits dépendants de l'ancienne.
+Android n'ouvre que les liens `http(s)` d'un tag : un lien `tel:`, `mailto:`, `sms:` ou `geo:` écrit tel quel ne fait rien au scan, faute d'application qui le réclame. La page `/a` le relaie et n'accepte que ces quatre schémas. Le QR code, lui, garde le lien direct. Un ancien tag au lien direct se recharge dans son formulaire : le réécrire le met à jour.
+
+Le texte ou l'action suit le `#` : le navigateur ne l'envoie pas au serveur. Toute personne qui scanne le tag peut le lire. L'adresse occupe environ 27 octets, et une lettre accentuée en occupe 6. L'adresse du site de production est fixée dans [textpage.ts](src/lib/textpage.ts) : la changer rend les tags déjà écrits dépendants de l'ancienne.
 
 Écrire ne demande aucune confirmation : il suffit d'approcher le tag, ou d'appuyer sur « Arrêter ». Vider ou supprimer se confirme en glissant. Pastille ne verrouille jamais un tag.
 
@@ -188,7 +191,7 @@ Sur le téléphone, ouvrir `chrome://flags/#unsafely-treat-insecure-origin-as-se
 src/
   components/   un composant Astro par onglet
   lib/          logique sans navigateur (NDEF, contenus, stockage, signature)
-  pages/        l'application et la page « Texte à afficher »
+  pages/        l'application et les pages ouvertes au scan (`t` : texte, `a` : action)
   scripts/      NFC et interface
   styles/       feuilles de style et icônes
 public/         manifeste, service worker, thème, logo, en-têtes de sécurité

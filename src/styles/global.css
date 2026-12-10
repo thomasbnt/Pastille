@@ -1159,7 +1159,8 @@ dialog::backdrop {
   color: var(--muted);
 }
 
-#copy-tag-text {
+#copy-tag-text,
+#open-action {
   width: 100%;
 }
 

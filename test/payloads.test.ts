@@ -43,10 +43,12 @@ test('URI content types produce the expected URI', () => {
   const uri = (type: ContentType) => buildRecord({ type, values: samples[type] }).data;
   assert.equal(uri('page'), 'https://pastille.thomasbnt.dev/t/#Bonjour+%C3%A0+tous');
   assert.equal(uri('url'), 'https://exemple.fr');
-  assert.equal(uri('tel'), 'tel:+33612345678');
-  assert.equal(uri('email'), 'mailto:nom@exemple.fr?subject=Un%20objet&body=a%20%26%20b');
-  assert.equal(uri('sms'), 'sms:0612345678?body=Salut');
-  assert.equal(uri('geo'), 'geo:48.8566,2.3522');
+  // Android opens nothing for these links on a tag: they go through the action page.
+  const action = 'https://pastille.thomasbnt.dev/a/#';
+  assert.equal(uri('tel'), `${action}tel:+33612345678`);
+  assert.equal(uri('email'), `${action}mailto:nom@exemple.fr?subject=Un%20objet&body=a%20%26%20b`);
+  assert.equal(uri('sms'), `${action}sms:0612345678?body=Salut`);
+  assert.equal(uri('geo'), `${action}geo:48.8566,2.3522`);
 });
 
 test('a host with a port is not mistaken for a scheme', () => {
@@ -143,8 +145,8 @@ test('shared data becomes a link or a text', () => {
   const share = (query: string) => contentFromShare(new URLSearchParams(query));
   assert.deepEqual(share('url=https%3A%2F%2Fa.fr'), { type: 'url', values: { url: 'https://a.fr' } });
   assert.deepEqual(share('title=T&text=https%3A%2F%2Fa.fr'), { type: 'url', values: { url: 'https://a.fr' } });
-  assert.deepEqual(share('text=Voir+https%3A%2F%2Fa.fr'), { type: 'text', values: { text: 'Voir https://a.fr' } });
-  assert.deepEqual(share('title=Titre'), { type: 'text', values: { text: 'Titre' } });
+  assert.deepEqual(share('text=Voir+https%3A%2F%2Fa.fr'), { type: 'page', values: { text: 'Voir https://a.fr' } });
+  assert.deepEqual(share('title=Titre'), { type: 'page', values: { text: 'Titre' } });
   assert.equal(share(''), null);
   assert.equal(share('autre=1'), null);
 });

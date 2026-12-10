@@ -87,7 +87,7 @@ test('an erased tag is verified as empty', () => {
 
 test('plain text leaves secrets out', () => {
   const text = plainText([
-    { title: 'Texte', fields: [{ label: 'Texte', value: 'Salut' }] },
+    { title: 'Texte brut', fields: [{ label: 'Texte', value: 'Salut' }] },
     {
       title: 'Wi-Fi',
       fields: [

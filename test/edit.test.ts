@@ -46,6 +46,13 @@ test('a contact with extra properties is flagged as lossy', () => {
   assert.equal(editableContents([{ recordType: 'mime', mediaType: 'text/vcard', data }])?.lossy, true);
 });
 
+test('an older tag holding the link itself loads in its form and is upgraded', () => {
+  assert.deepEqual(editableContents([link('tel:+33612345678')]), {
+    contents: [{ type: 'tel', values: { number: '+33612345678' } }],
+    lossy: true,
+  });
+});
+
 test('content without a form equivalent cannot be edited', () => {
   assert.equal(editableContents([{ recordType: 'mime', mediaType: 'image/png', data: new Uint8Array([1]) }]), null);
   assert.equal(editableContents([link('javascript:alert(1)')]), null);

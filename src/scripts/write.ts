@@ -29,7 +29,7 @@ const form = () => $<HTMLFormElement>('#write-form');
 
 function currentType(): ContentType {
   const selected = $<HTMLSelectElement>('#content-type').value;
-  return isContentType(selected) ? selected : 'text';
+  return isContentType(selected) ? selected : 'page';
 }
 
 const control = (type: ContentType, name: string) => $<Control>(`#field-${type}-${name}`);

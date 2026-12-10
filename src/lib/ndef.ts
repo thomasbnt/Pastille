@@ -1,6 +1,6 @@
 // Pure NDEF helpers: no DOM, no browser-only API, so they can be tested with Node.
 
-import { textFromUrl } from './textpage.ts';
+import { actionFromUrl, textFromUrl } from './textpage.ts';
 
 /** A record read from a tag, detached from the Web NFC objects. */
 export interface RawRecord {
@@ -40,6 +40,13 @@ export interface Description {
 export const MIME_WIFI = 'application/vnd.wfa.wsc';
 export const MIME_BLUETOOTH = 'application/vnd.bluetooth.ep.oob';
 export const RECORD_ANDROID_APP = 'android.com:pkg';
+
+const ACTION_TITLES: Record<string, string> = {
+  tel: 'Appel téléphonique',
+  mailto: 'E-mail',
+  sms: 'SMS',
+  geo: 'Position GPS',
+};
 
 const SAFE_SCHEMES = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 const HEX_PREVIEW_BYTES = 256;
@@ -286,13 +293,16 @@ export function describeRecord(raw: RawRecord): Description {
     case 'empty':
       return { title: 'Vide', fields: [] };
     case 'text':
-      return { title: 'Texte', fields: [field('Texte', decodeText(raw.data, raw.encoding))] };
+      return { title: 'Texte brut', fields: [field('Texte', decodeText(raw.data, raw.encoding))] };
     case 'url':
     case 'absolute-url': {
       const url = decodeText(raw.data);
       const text = textFromUrl(url);
-      if (text !== null) return { title: 'Texte à afficher', fields: [field('Texte', text)] };
-      return { title: 'Lien', fields: [linkField('Adresse', url)] };
+      if (text !== null) return { title: 'Texte', fields: [field('Texte', text)] };
+      // Older tags hold the "tel:" link itself instead of the link to the action page.
+      const target = actionFromUrl(url) ?? url;
+      const title = ACTION_TITLES[target.slice(0, target.indexOf(':')).toLowerCase()] ?? 'Lien';
+      return { title, fields: [linkField('Adresse', target)] };
     }
     case 'mime':
       return describeMime(raw);

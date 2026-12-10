@@ -1,6 +1,6 @@
 // Interface helpers shared by the panels.
 
-import type { Description, DetailField } from '../lib/ndef.ts';
+import { safeHref, type Description, type DetailField } from '../lib/ndef.ts';
 import { createLibrary } from '../lib/storage.ts';
 import { $, button, el } from './dom.ts';
 import { createSlide, type SlideTone } from './slide.ts';
@@ -55,9 +55,9 @@ export async function copyText(text: string, success: string): Promise<void> {
 }
 
 function fieldValue(field: DetailField): Node {
-  if (field.href) {
-    return el('a', { href: field.href, target: '_blank', rel: 'noopener noreferrer' }, field.value);
-  }
+  // Checked again here: stored data may have been changed outside the app.
+  const href = field.href && safeHref(field.href);
+  if (href) return el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, field.value);
   if (!field.secret) return el('span', {}, field.value);
 
   const mask = '••••••••';

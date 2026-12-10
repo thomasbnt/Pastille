@@ -1,7 +1,7 @@
 // Helpers shared by the pages opened by scanning a tag. Their content comes from outside: only
 // ever inserted as text, and links only for the schemes that are safe to open.
 
-import type { Description } from '../lib/ndef.ts';
+import { safeHref, type Description } from '../lib/ndef.ts';
 import { $, el } from './dom.ts';
 
 /** iPadOS presents itself as a Mac: the touch screen tells them apart. */
@@ -11,10 +11,10 @@ export const isApple = (): boolean =>
 /** Shows the fields, or the error when the link carries nothing usable. */
 export function showDescription(description: Description | null, error: string): void {
   $('#tag-fields').replaceChildren(
-    ...(description?.fields ?? []).flatMap((field) => [
-      el('dt', {}, field.label),
-      el('dd', {}, field.href ? el('a', { href: field.href }, field.value) : field.value),
-    ]),
+    ...(description?.fields ?? []).flatMap((field) => {
+      const href = field.href && safeHref(field.href);
+      return [el('dt', {}, field.label), el('dd', {}, href ? el('a', { href }, field.value) : field.value)];
+    }),
   );
   const message = $('#page-error');
   message.textContent = description ? '' : error;

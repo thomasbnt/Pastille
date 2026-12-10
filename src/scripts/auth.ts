@@ -36,7 +36,7 @@ export function saveProtection(value: Protection): boolean {
   }
 }
 
-export const isProtected = (): boolean => hasProtection(protection());
+const isProtected = (): boolean => hasProtection(protection());
 
 const randomBytes = (length: number) => crypto.getRandomValues(new Uint8Array(length));
 

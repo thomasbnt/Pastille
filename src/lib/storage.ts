@@ -248,5 +248,3 @@ export function createLibrary(store: KeyValueStore) {
     },
   };
 }
-
-export type Library = ReturnType<typeof createLibrary>;
